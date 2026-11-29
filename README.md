@@ -1,4 +1,4 @@
-# YouNeeK Pro Radar
+# YouNeeK™ Pro Radar™
 
 Live weather and radar app. This repository is only the weather app. The marketing site is [https://youneekproradar.com](https://youneekproradar.com), served by the youneekproradarBABY Worker.
 

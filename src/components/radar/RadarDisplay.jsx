@@ -1378,7 +1378,7 @@ export default function RadarDisplay({
       <div ref={mapRef} className="radar-stage absolute inset-0 h-full min-h-[400px] w-full" role="application" aria-label="Interactive weather radar" />
       {variant !== "clean" && (
         <div className="pointer-events-none absolute bottom-1 left-3 z-[999] text-[11px] font-semibold tracking-wide text-white/30">
-          YouNeeK Pro Radar — by Andrew Gray
+          YouNeeK™ Pro Radar™ — by Andrew Gray
         </div>
       )}
     </div>

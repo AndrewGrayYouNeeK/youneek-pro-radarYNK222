@@ -10,7 +10,7 @@ import "@/lib/platform";
 
 document.documentElement.classList.add("dark");
 document.body.classList.add("dark");
-document.title = "YouNeeK Pro Radar";
+document.title = "YouNeeK™ Pro Radar™";
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
