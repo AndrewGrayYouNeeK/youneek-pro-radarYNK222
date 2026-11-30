@@ -23,7 +23,7 @@ export default function Radar() {
   useTabPageMemory("Radar");
   useEffect(() => {
     const previous = document.title;
-    document.title = "YouNeeK ProRadar";
+    document.title = "YouNeeK™ ProRadar™";
     return () => {
       document.title = previous;
     };
@@ -134,7 +134,7 @@ export default function Radar() {
 
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-slate-950">
-      <AppHeader title="YouNeeK ProRadar" />
+      <AppHeader title="YouNeeK™ ProRadar™" />
       <div
         className="relative min-h-0 flex-1 overflow-hidden"
         style={{ paddingBottom: "calc(4.5rem + env(safe-area-inset-bottom))" }}

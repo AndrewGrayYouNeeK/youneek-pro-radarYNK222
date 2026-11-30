@@ -4,7 +4,7 @@ import { useNavigationStack } from "@/lib/NavigationStack";
 import { MARKETING_URL } from "@/lib/sites";
 
 const TITLES = {
-  "/Radar": "YouNeeK ProRadar",
+  "/Radar": "YouNeeK™ ProRadar™",
   "/Forecast": "Forecast",
   "/Globe": "3D Radar Globe",
   "/More": "More",
@@ -27,10 +27,22 @@ const TITLES = {
   "/MapLayers": "Map layers",
 };
 
+// Small raised ™ so "YouNeeK™ ProRadar™" fits a 375 pt header without truncating.
+function withSmallMarks(text) {
+  const parts = String(text).split("™");
+  if (parts.length === 1) return text;
+  return parts.map((part, index) => (
+    <span key={index}>
+      {part}
+      {index < parts.length - 1 && <span className="ml-px align-super text-[0.55em] font-medium">™</span>}
+    </span>
+  ));
+}
+
 export default function AppHeader({ title }) {
   const location = useLocation();
   const { goBack } = useNavigationStack();
-  const resolvedTitle = title || TITLES[location.pathname] || "YouNeeK Pro Radar";
+  const resolvedTitle = title || TITLES[location.pathname] || "YouNeeK™ Pro Radar™";
   const showBack = !["/", "/Hourly", "/Daily", "/Radar", "/More"].includes(location.pathname);
 
   return (
@@ -62,7 +74,7 @@ export default function AppHeader({ title }) {
               <Home className="h-5 w-5" aria-hidden="true" />
             </a>
           )}
-          <h1 className="truncate text-lg font-semibold text-white">{resolvedTitle}</h1>
+          <h1 className="truncate text-lg font-semibold text-white">{withSmallMarks(resolvedTitle)}</h1>
         </div>
         <div className="h-11 w-11" />
       </div>

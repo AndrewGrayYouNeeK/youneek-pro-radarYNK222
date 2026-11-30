@@ -17,7 +17,7 @@ export default function LegacyBrand() {
       />
       <div className="space-y-3 px-4 py-4">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-white">YouNeeK Pro Radar</h2>
+          <h2 className="text-lg font-bold tracking-tight text-white">YouNeeK™ Pro Radar™</h2>
           <p className="mt-1 text-xs text-white/60">
             By <span className="text-[#00ff9c]">Andrew Gray</span>
           </p>

@@ -309,7 +309,7 @@ export default function Settings() {
           <Section title="About">
             <SettingRow
               icon={Info}
-              label="YouNeeK Pro Radar"
+              label="YouNeeK™ Pro Radar™"
               sublabel={`Version ${APP_VERSION} — by Andrew Gray`}
               onClick={() => setShowAbout((v) => !v)}
               right={<ChevronRight className={`h-4 w-4 text-slate-500 transition-transform ${showAbout ? "rotate-90" : ""}`} />}

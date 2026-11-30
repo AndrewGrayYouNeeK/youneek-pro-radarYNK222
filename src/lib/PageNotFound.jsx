@@ -12,7 +12,7 @@ export default function PageNotFound() {
         <div className="mx-auto mt-2 h-0.5 w-16 bg-[#00ff9c]/20" />
         <h1 className="mt-6 text-2xl font-medium text-white">Page not found</h1>
         <p className="mt-3 text-sm leading-relaxed text-white/60">
-          <span className="font-medium text-white/80">{pageName}</span> is not a route in YouNeeK Pro Radar.
+          <span className="font-medium text-white/80">{pageName}</span> is not a route in YouNeeK™ Pro Radar™.
         </p>
         <div className="mt-8 flex flex-col items-center gap-3">
           <Link
