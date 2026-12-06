@@ -25,6 +25,20 @@ test("App Store metadata stays inside Apple's character limits", () => {
   assert.match(field("release_notes.txt"), /I’m Safe and I Need Help/);
   assert.equal(field("primary_category.txt"), "WEATHER");
   assert.equal(field("secondary_category.txt"), "NAVIGATION");
+  assert.equal(field("privacy_url.txt"), "https://youneekproradar.com/privacy");
+  assert.equal(field("support_url.txt"), "https://youneekproradar.com/support");
   assert.match(readFileSync(join(root, "public/sw.js"), "utf8"), /networkFirst/);
   assert.match(readFileSync(join(root, "public/sw.js"), "utf8"), /request\.mode === "navigate"/);
+});
+
+test("store and in-app policy links use the public youneekproradar.com URLs", () => {
+  const privacyPage = readFileSync(join(root, "src/pages/Privacy.jsx"), "utf8");
+  assert.match(privacyPage, /https:\/\/youneekproradar\.com\/privacy/);
+  const notes = readFileSync(join(root, "docs/APP_STORE.md"), "utf8");
+  assert.match(notes, /https:\/\/youneekproradar\.com\/privacy/);
+  assert.match(notes, /https:\/\/youneekproradar\.com\/support/);
+  assert.doesNotMatch(
+    readFileSync(join(root, "fastlane/metadata/en-US/privacy_url.txt"), "utf8"),
+    /youneekartifacts\.workers\.dev/
+  );
 });

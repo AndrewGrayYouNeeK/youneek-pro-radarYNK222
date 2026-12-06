@@ -1,6 +1,6 @@
 # App Store review notes
 
-The ready-to-paste listing, screenshot shot list, and the “one tap sends” wording note are in `docs/APP_STORE_LISTING.md` and `fastlane/metadata/en-US/`. This file is the privacy and review answer sheet. Confirm it again if the data flow changes.
+The ready-to-paste listing, screenshot shot list, and the “one tap sends” wording note are in `docs/APP_STORE_LISTING.md` and `fastlane/metadata/en-US/`. The copy-paste archive and upload steps are in `docs/RELEASE_STEPS.md`. This file is the privacy and review answer sheet. Confirm it again if the data flow changes.
 
 ## Privacy nutrition labels
 
@@ -32,9 +32,9 @@ Third parties that receive a location or a search:
 
 The same text is the in-app Privacy screen and the public page:
 
-`https://youneek-pro-radarynk222.youneekartifacts.workers.dev/privacy`
+`https://youneekproradar.com/privacy`
 
-Source: `src/content/privacyPolicy.js` and `public/privacy.html`. Paste that URL into App Store Connect as the Privacy Policy URL. It has to be live before review, which happens when this branch is merged and the Worker deploy finishes.
+Source: `src/content/privacyPolicy.js` and `public/privacy.html`. The Worker also serves the same policy at `/privacy`. Paste the youneekproradar.com URL into App Store Connect and Play Console as the Privacy Policy URL.
 
 ## Privacy manifest
 
@@ -86,7 +86,7 @@ To turn the simulated warning off:
 
 Suggested review notes:
 
-> Location is When In Use only. To see I Need Help and I’m Safe without a live warning, open youneekproradar://safety-preview on the device. The card is labeled Simulated alert. The buttons open a message draft; the reviewer must tap Send. Contacts are typed in Settings → Contacts and stay on the device. No account is required. Privacy policy: https://youneek-pro-radarynk222.youneekartifacts.workers.dev/privacy
+> Location is When In Use only. To see I Need Help and I’m Safe without a live warning, open youneekproradar://safety-preview on the device. The card is labeled Simulated alert. The buttons open a message draft; the reviewer must tap Send. Contacts are typed in Settings → Contacts and stay on the device. No account is required. Privacy policy: https://youneekproradar.com/privacy
 
 Screenshot steps for each store image are in `docs/APP_STORE_LISTING.md`.
 
@@ -106,20 +106,21 @@ Support URL to enter: `https://youneekproradar.com/support`. That page lists the
 
 The Android shell collects the same data as the iOS app. Do not declare tracking, ads, or an advertising id. Package name: `com.youneek.proradar`. Privacy policy URL is the same page as App Store Connect:
 
-`https://youneek-pro-radarynk222.youneekartifacts.workers.dev/privacy`
+`https://youneekproradar.com/privacy`
 
 The published policy text still says the website and the iOS app. Android follows those same rules. Location is while the app is in use. Contacts and the I Need Help / I’m Safe wording stay on the device. Backup of app data is off. A text leaves the phone only after the user taps Send in the SMS app.
 
 | Play question | Answer |
 | --- | --- |
-| Data collected | Precise location, and coarse location as a side effect of map tiles. City or ZIP text is sent to geocoders. |
+| Data collected | Precise location (sent to load forecasts and alerts, not stored on our server). Approximate location: the ~11 km point stored with the warning-alert push token for 30 days, and as a side effect of map tiles. City or ZIP text is sent to geocoders. The FCM registration token is collected so warning alerts can be delivered. |
 | Data shared | No data is sold or shared for advertising. Location is sent to the processors listed in the nutrition labels above, for app functionality. |
 | Data linked to the user | No. There is no account and no user id. |
 | Tracking | No. |
 | Advertising ID | Not used. Do not add the advertising-id permission. |
+| Device or other IDs | The FCM registration token, for app functionality (warning alerts), not linked to an account, not shared. |
 | Contacts | Not collected. Names and numbers stay in on-device Preferences. |
 | Encryption in transit | Yes. The WebView and the Worker use HTTPS. |
-| Deletion | There is no server account. Deleting the app, or Clear all app data, removes the on-device copy. |
+| Deletion | There is no server account. Deleting the app, or Clear all app data, removes the on-device copy. The rounded location and push token on the Worker expire after 30 days. |
 | Safety texts | The app opens a draft. The user taps Send. The app cannot send the message by itself. |
 
 Reviewers can open `youneekproradar://safety-preview` on the device. The card is labeled Simulated alert. Steps and the `adb` command are in `docs/ANDROID.md`.

@@ -46,30 +46,45 @@ Then in Android Studio:
 
 ## Signing
 
-Play requires an Android App Bundle (`.aab`) signed with an upload key. Keep that keystore outside this repo.
+Play requires an Android App Bundle (`.aab`) signed with an upload key. Keep that keystore outside this repo, in `~/youneek-keys`. Back up that folder. If you lose the upload key, Play App Signing can reset it only if you enrolled in Play App Signing on the first upload.
 
-1. In Android Studio: Build → Generate Signed App Bundle or APK → Android App Bundle.
-2. Create a new upload keystore if you do not already have one. Store it outside the repo, and store the passwords in a password manager. If you lose the upload key, Play App Signing can reset it, but only if you enrolled in Play App Signing on the first upload.
-3. Choose the `release` build type. Leave the app id as `com.youneek.proradar`.
-4. On the first upload, enroll in Play App Signing and let Google hold the app signing key. You keep the upload key.
-5. Each later upload needs a higher `versionCode` in `android/app/build.gradle`. `versionName` is the version users see. The first project values were `versionCode 1` and `versionName "1.0"`. The next store build uses `versionCode 2` (still `versionName "1.0"` until it ships). Raise `versionCode` again for every later upload.
+The release signing config in `android/app/build.gradle` reads `~/youneek-keys/keystore.properties` when that file exists. It is gitignored. Example (use your real filename, alias, and passwords; never commit this file or paste the passwords in chat):
 
-A debug APK from the Run button is not the file you upload.
+```
+storeFile=upload-keystore.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+
+`storeFile` may be a filename inside `~/youneek-keys`, or an absolute path. With that file in place, from the repo:
+
+```bash
+npm run build:android
+cd android && ./gradlew bundleRelease
+```
+
+The signed bundle is `android/app/build/outputs/bundle/release/app-release.aab`. Without the properties file, debug builds still work, and you can sign in Android Studio: Build → Generate Signed App Bundle or APK → Android App Bundle → release, pointing at the keystore in `~/youneek-keys`.
+
+Leave the app id as `com.youneek.proradar`. On the first upload, enroll in Play App Signing and let Google hold the app signing key. You keep the upload key.
+
+Each later upload needs a higher `versionCode` in `android/app/build.gradle`. `versionName` is the version users see. This project is `versionCode 2` and `versionName "1.0"`. Raise `versionCode` again for every later upload. A debug APK from the Run button is not the file you upload.
+
+The numbered archive, upload, and data-safety steps are in `docs/RELEASE_STEPS.md`.
 
 ## Play Store AAB
 
-1. `npm install`
+1. `npm ci`
 2. `npm run build:android`
-3. `npm run cap:open:android`
-4. Build → Generate Signed App Bundle or APK → Android App Bundle → release.
-5. Play Console → YouNeeK Pro Radar (`com.youneek.proradar`) → Test and release → internal testing → Create release → upload the `.aab`.
-6. After the internal track looks right, promote to production.
+3. `cd android && ./gradlew bundleRelease` (or open Android Studio and generate a signed bundle).
+4. Play Console → YouNeeK Pro Radar (`com.youneek.proradar`) → Test and release → internal testing → Create release → upload the `.aab`.
+5. Fill in the data safety form from `docs/APP_STORE.md`. After the internal track looks right, promote to production when you are ready.
 
 The listing copy for iOS is in `docs/APP_STORE_LISTING.md`. You can reuse the description. Play has its own title length, short description (80 characters), and full description (4000). Do not turn on ads or tracking to fill the data-safety form. The answers that match this code are in `docs/APP_STORE.md`.
 
 Privacy policy URL, same page as iOS:
 
-`https://youneek-pro-radarynk222.youneekartifacts.workers.dev/privacy`
+`https://youneekproradar.com/privacy`
 
 That page still describes the website and the iOS app. The Android shell follows the same rules. Before Play review, add Android to those sentences in `src/content/privacyPolicy.js` and `public/privacy.html` if you want the public page to name both apps. This change set does not edit that copy, so the iOS privacy screen stays as it is.
 
@@ -86,7 +101,7 @@ Run this on a real phone. An emulator is enough to see the shell, and not enough
 - [ ] Before the first text, the app explains that the draft contains coordinates and map links. Cancel sends nothing.
 - [ ] Continue opens one SMS draft to the saved contacts. The body has latitude, longitude, an Apple Maps link, and a Google Maps link. You must tap Send. Nothing sends if you back out.
 - [ ] With no contacts saved, the buttons explain that a contact is required and do not crash.
-- [ ] Settings → Privacy shows the policy, and `https://youneek-pro-radarynk222.youneekartifacts.workers.dev/privacy` loads the same text without signing in.
+- [ ] Settings → Privacy shows the policy, and `https://youneekproradar.com/privacy` loads the same text without signing in.
 
 To open the simulated warning from a computer plugged into the phone:
 
