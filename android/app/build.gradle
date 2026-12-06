@@ -1,5 +1,16 @@
 apply plugin: 'com.android.application'
 
+// Release signing reads ~/youneek-keys/keystore.properties when that file exists.
+// The keystore and passwords stay outside this repo and are never printed.
+// Debug builds, CI, and Android Studio's Generate Signed Bundle wizard still work
+// without the file.
+def youneekKeysDir = new File(System.getProperty("user.home"), "youneek-keys")
+def keystorePropertiesFile = new File(youneekKeysDir, "keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
 android {
     namespace = "com.youneek.proradar"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,10 +27,31 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    if (keystorePropertiesFile.exists()) {
+        signingConfigs {
+            release {
+                def storePath = keystoreProperties['storeFile']
+                if (storePath == null || storePath.toString().trim().isEmpty()) {
+                    throw new GradleException("~/youneek-keys/keystore.properties is missing storeFile")
+                }
+                def store = new File(storePath.toString())
+                if (!store.isAbsolute()) {
+                    store = new File(youneekKeysDir, storePath.toString())
+                }
+                storeFile store
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }

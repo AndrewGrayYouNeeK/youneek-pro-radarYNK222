@@ -64,4 +64,4 @@ Run this on a real iPhone. The simulator is not enough for SMS or haptics.
 - [ ] Continue opens one Messages draft. The body has latitude, longitude, an Apple Maps link, and a Google Maps link. You must tap Send. Nothing sends if you cancel.
 - [ ] With no contacts saved, the buttons explain that a contact is required and do not crash.
 - [ ] On an iPad, or if Messages cannot open, the app says so and offers the share sheet instead of crashing.
-- [ ] Settings → Privacy shows the policy, and `https://youneek-pro-radarynk222.youneekartifacts.workers.dev/privacy` loads the same text without signing in.
+- [ ] Settings → Privacy shows the policy, and `https://youneekproradar.com/privacy` loads the same text without signing in.

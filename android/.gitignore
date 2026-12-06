@@ -55,12 +55,14 @@ captures/
 # Upload and release keystores stay off this repo.
 *.jks
 *.keystore
+keystore.properties
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild
 .cxx/
 
-# Google Services (e.g. APIs or Firebase). This app does not use them.
+# Firebase / FCM. The google-services plugin is applied only when this file
+# is present locally (see docs/PUSH_SETUP.md). Do not commit it.
 google-services.json
 
 # Freeline

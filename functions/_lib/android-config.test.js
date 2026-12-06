@@ -44,6 +44,17 @@ test("the Android manifest is while-in-use location, no SMS send, and no trackin
   const strings = read("android/app/src/main/res/values/strings.xml");
   assert.match(gradle, /applicationId "com\.youneek\.proradar"/);
   assert.match(gradle, /namespace = "com\.youneek\.proradar"/);
+  assert.match(gradle, /versionCode 2/);
+  assert.match(gradle, /versionName "1\.0"/);
+  assert.match(gradle, /youneek-keys/);
+  assert.match(gradle, /keystore\.properties/);
+  assert.match(gradle, /signingConfig signingConfigs\.release/);
+  const variables = read("android/variables.gradle");
+  assert.match(variables, /targetSdkVersion = 36/);
+  assert.match(read("docs/ANDROID.md"), /youneek-keys/);
+  assert.match(read("docs/RELEASE_STEPS.md"), /bundleRelease/);
+  assert.match(read("docs/RELEASE_STEPS.md"), /Internal testing/);
+  assert.match(read("docs/RELEASE_STEPS.md"), /Data safety/);
   assert.match(strings, /<string name="app_name">YouNeeK Pro Radar<\/string>/);
   assert.match(strings, /<string name="custom_url_scheme">youneekproradar<\/string>/);
   assert.match(manifest, /android:scheme="youneekproradar"/);

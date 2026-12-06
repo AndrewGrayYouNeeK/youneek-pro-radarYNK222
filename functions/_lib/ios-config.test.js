@@ -16,6 +16,11 @@ function pngSize(path) {
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 }
 
+/** PNG IHDR color type: 2 = truecolor (no alpha), 6 = truecolor + alpha. */
+function pngColorType(path) {
+  return readFileSync(join(root, path))[25];
+}
+
 test("Capacitor names the iOS app and the npm scripts stay deploy-safe", () => {
   const config = JSON.parse(read("capacitor.config.json"));
   const pkg = JSON.parse(read("package.json"));
@@ -69,6 +74,9 @@ test("Info.plist asks for When In Use location, forces dark UI, and does not tra
   const project = read("ios/App/App.xcodeproj/project.pbxproj");
   assert.match(project, /PRODUCT_BUNDLE_IDENTIFIER = com\.base69facdfe1fbc3700e00a8387\.app;/);
   assert.match(project, /PrivacyInfo\.xcprivacy/);
+  assert.equal((project.match(/CURRENT_PROJECT_VERSION = 2;/g) || []).length, 2);
+  assert.equal((project.match(/MARKETING_VERSION = 1\.0;/g) || []).length, 2);
+  assert.equal((project.match(/DEVELOPMENT_TEAM = 4NJ8T765L2;/g) || []).length, 2);
 });
 
 test("the privacy manifest declares UserDefaults and turns tracking off", () => {
@@ -80,9 +88,12 @@ test("the privacy manifest declares UserDefaults and turns tracking off", () => 
   assert.doesNotMatch(manifest, /NSPrivacyCollectedDataTypeTracking<\/key>\s*<true\/>/);
   const icons = JSON.parse(read("ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json"));
   assert.equal(icons.images.length, 3);
-  assert.deepEqual(pngSize("ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"), { width: 1024, height: 1024 });
-  assert.deepEqual(pngSize("ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-dark.png"), { width: 1024, height: 1024 });
-  assert.deepEqual(pngSize("ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-tinted.png"), { width: 1024, height: 1024 });
+  for (const name of ["AppIcon-512@2x.png", "AppIcon-dark.png", "AppIcon-tinted.png"]) {
+    const path = `ios/App/App/Assets.xcassets/AppIcon.appiconset/${name}`;
+    assert.deepEqual(pngSize(path), { width: 1024, height: 1024 });
+    // App Store rejects the 1024 icon if it has an alpha channel, even when every pixel is opaque.
+    assert.equal(pngColorType(path), 2, `${name} must be RGB with no alpha`);
+  }
 });
 
 test("the public privacy page matches the in-app policy", () => {
@@ -129,4 +140,26 @@ test("push entitlements are wired for the App target (Debug and Release)", () =>
   assert.equal((project.match(/CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements;/g) || []).length, 2);
   const plist = read("ios/App/App/Info.plist");
   assert.doesNotMatch(plist, /remote-notification/, "alert pushes need no background mode");
+});
+
+test("release steps name the team, bundle ID, and both App Store Connect cases", () => {
+  const steps = read("docs/RELEASE_STEPS.md");
+  assert.match(steps, /git pull/);
+  assert.match(steps, /npm ci/);
+  assert.match(steps, /npm run build/);
+  assert.match(steps, /npx cap sync ios/);
+  assert.match(steps, /4NJ8T765L2/);
+  assert.match(steps, /com\.base69facdfe1fbc3700e00a8387\.app/);
+  assert.match(steps, /Push Notifications/);
+  assert.match(steps, /Time Sensitive Notifications/);
+  assert.match(steps, /Any iOS Device/);
+  assert.match(steps, /Archive/);
+  assert.match(steps, /App Store Connect/);
+  assert.match(steps, /6766993130/);
+  assert.match(steps, /was deleted/);
+  assert.match(steps, /\$6\.99/);
+  assert.match(steps, /youneekproradar\.com\/privacy/);
+  assert.match(steps, /youneekproradar\.com\/support/);
+  const appfile = read("fastlane/Appfile");
+  assert.match(appfile, /4NJ8T765L2/);
 });

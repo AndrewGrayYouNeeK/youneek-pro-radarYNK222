@@ -57,7 +57,7 @@ Age rating: 4+. Price: one-time purchase, no subscription. Set the tier in App S
 
 ## URLs
 
-Privacy policy: https://youneek-pro-radarynk222.youneekartifacts.workers.dev/privacy
+Privacy policy: https://youneekproradar.com/privacy
 
 Support: https://youneekproradar.com/support
 

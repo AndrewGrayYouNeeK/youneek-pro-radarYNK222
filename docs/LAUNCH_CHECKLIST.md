@@ -47,7 +47,7 @@ Paste the listing from `docs/APP_STORE_LISTING.md`, or from `fastlane/metadata/e
 | Subtitle | Tactical NEXRAD & Alerts |
 | Primary category | Weather |
 | Secondary category | Navigation (optional) |
-| Privacy policy URL | https://youneek-pro-radarynk222.youneekartifacts.workers.dev/privacy |
+| Privacy policy URL | https://youneekproradar.com/privacy |
 | Support URL | https://youneekproradar.com/support |
 | Support email | andrewgray@youneek.xyz |
 | Price | One-time price in Pricing and Availability. No subscription and no in-app purchase. |
@@ -62,7 +62,7 @@ Submit: select the uploaded build, answer export compliance (the app only uses H
 
 ## Play Store
 
-Checked items below are the Android shell in this branch. Unchecked items need Android Studio, a device, or Play Console. The iOS steps above are unchanged. Details are in `docs/ANDROID.md`.
+Checked items below are the Android shell in this branch. Unchecked items need Android Studio, a device, or Play Console. The iOS steps above are unchanged. Details are in `docs/ANDROID.md`. The copy-paste archive and upload steps are in `docs/RELEASE_STEPS.md`.
 
 - [x] Capacitor Android project uses `com.youneek.proradar` and the display name YouNeeK Pro Radar.
 - [x] Location is while-in-use only (`ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`). No background location, and GPS is not required to install the app.

@@ -1,4 +1,6 @@
 # Existing App Store Connect listing — do not invent a new bundle id.
+# If the listing (Apple ID 6766993130) was deleted, create a new app with this
+# same bundle ID. The Team ID is YouNeeK's.
 app_identifier("com.base69facdfe1fbc3700e00a8387.app")
 apple_id(ENV["APPLE_ID"]) if ENV["APPLE_ID"].to_s != ""
-team_id(ENV["APPLE_TEAM_ID"]) if ENV["APPLE_TEAM_ID"].to_s != ""
+team_id(ENV.fetch("APPLE_TEAM_ID", "4NJ8T765L2"))

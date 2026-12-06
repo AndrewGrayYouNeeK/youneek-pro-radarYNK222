@@ -3,7 +3,7 @@ import AppHeader from "@/components/mobile/AppHeader";
 import BottomTab from "@/components/radar/BottomTab";
 import { PRIVACY_POLICY_PARAGRAPHS, PRIVACY_POLICY_UPDATED } from "@/content/privacyPolicy";
 
-const PUBLIC_POLICY_URL = "https://youneek-pro-radarynk222.youneekartifacts.workers.dev/privacy";
+const PUBLIC_POLICY_URL = "https://youneekproradar.com/privacy";
 
 export default function Privacy() {
   return (
