@@ -42,7 +42,7 @@ export default function Intercept() {
   };
 
   return (
-    <div className="flex h-[100dvh] flex-col bg-slate-950">
+    <div className="flex h-[100dvh] flex-col ynk-sky-clear">
       <AppHeader title="Storm intercept" />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-28 pt-4">
         <div className="mx-auto max-w-md space-y-4">

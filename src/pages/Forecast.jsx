@@ -20,7 +20,6 @@ import HubLinks from "@/components/forecast/HubLinks";
 import LifestyleStrip from "@/components/forecast/LifestyleStrip";
 import MoreShortcuts from "@/components/forecast/MoreShortcuts";
 import NotifyBanners from "@/components/forecast/NotifyBanners";
-import { skyTheme } from "@/lib/weather/skyTheme";
 import useTabPageMemory from "@/hooks/useTabPageMemory";
 import useUnifiedWeather from "@/hooks/useUnifiedWeather";
 import { isMissingWeatherKit } from "@/lib/api/unifiedWeather";
@@ -82,12 +81,6 @@ export default function Forecast() {
   const safetyAlerts = activeSafetyAlerts(safetyPreview ? [safetyPreview, ...alerts] : alerts);
   const showLoading = locationLoading || (Boolean(coords) && isLoading && !data);
   const current = data?.current?.current;
-  const scene = skyTheme({
-    weatherCode: current?.weather_code,
-    conditionCode: current?.condition_code,
-    daylight: current?.daylight,
-    precipitationIntensity: current?.precipitation_intensity,
-  });
 
   useEffect(() => {
     const id = window.location.hash.replace("#", "");
@@ -99,7 +92,7 @@ export default function Forecast() {
   }, [showLoading, data, alerts]);
 
   return (
-    <div className="flex h-[100dvh] flex-col bg-slate-950">
+    <div className="flex h-[100dvh] flex-col ynk-sky-clear">
       <AppHeader title="Forecast" />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-28">
@@ -154,10 +147,9 @@ export default function Forecast() {
               )}
               {data && (
                 <div
-                  className="h-2 rounded-full"
-                  style={{ background: scene.background }}
+                  className="ynk-starry-sky h-2 rounded-full"
                   aria-hidden="true"
-                  data-sky={scene.name}
+                  data-sky="starry-night"
                 />
               )}
               <NotifyBanners coords={coords} />

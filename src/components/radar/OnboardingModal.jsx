@@ -76,7 +76,7 @@ export default function OnboardingModal({ onDone }) {
 
   return (
     <div
-      className="fixed inset-0 z-[2000] flex flex-col bg-slate-950 text-white"
+      className="fixed inset-0 z-[2000] flex flex-col ynk-starry-sky text-white"
       data-safety-onboarding="true"
       style={{
         paddingTop: "env(safe-area-inset-top)",

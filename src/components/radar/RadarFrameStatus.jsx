@@ -29,7 +29,7 @@ export default function RadarFrameStatus({ productCaption, frameClock, playbackL
 
   return (
     <p
-      className="pointer-events-auto max-w-full rounded-full bg-slate-950/80 px-3 py-1.5 text-[11px] font-medium leading-snug text-slate-200 shadow backdrop-blur"
+      className="pointer-events-auto max-w-full ynk-frost rounded-full bg-slate-950/80 px-3 py-1.5 text-[11px] font-medium leading-snug text-slate-200 shadow backdrop-blur"
       data-radar-age={age || ""}
     >
       {productCaption ? `${productCaption} · ` : ""}

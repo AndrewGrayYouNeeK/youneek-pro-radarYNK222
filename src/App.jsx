@@ -41,7 +41,7 @@ const Daily = lazy(() => import("./pages/Daily"));
 const Intercept = lazy(() => import("./pages/Intercept"));
 const MapLayers = lazy(() => import("./pages/MapLayers"));
 
-const DarkFallback = () => <div className="h-full bg-slate-950" />;
+const DarkFallback = () => <div className="h-full" />;
 
 const LOCKED_TITLES = {
   "/": "Now",
@@ -69,7 +69,7 @@ function AppShell() {
   );
 
   return (
-    <div className="app-shell h-[100dvh] w-full overflow-hidden bg-slate-950 text-white">
+    <div className="app-shell ynk-starry-sky h-[100dvh] w-full overflow-hidden text-white">
       {showOnboarding && <OnboardingModal onDone={() => setShowOnboarding(false)} />}
       <LiveAlerts paused={showOnboarding} />
       <Suspense fallback={<DarkFallback />}>

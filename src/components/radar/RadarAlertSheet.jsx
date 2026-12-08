@@ -19,7 +19,7 @@ export default function RadarAlertSheet({
 }) {
   return (
     <div
-      className="pointer-events-auto absolute inset-x-3 z-[1250] flex max-h-[46vh] flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-950/95 shadow-2xl"
+      className="pointer-events-auto absolute inset-x-3 z-[1250] flex max-h-[46vh] flex-col overflow-hidden ynk-frost-strong rounded-2xl border border-white/10 bg-slate-950/95 shadow-2xl"
       style={{ bottom: "calc(4.75rem + env(safe-area-inset-bottom))" }}
       role="dialog"
       aria-label={mode === "detail" ? "Warning text" : "Warning list"}

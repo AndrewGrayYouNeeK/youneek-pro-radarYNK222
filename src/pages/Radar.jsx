@@ -133,7 +133,7 @@ export default function Radar() {
   }, [goBack, navigate, location.pathname, location.search]);
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-slate-950">
+    <div className="flex h-[100dvh] flex-col overflow-hidden ynk-sky-clear">
       <AppHeader title="YouNeeK™ ProRadar™" />
       <div
         className="relative min-h-0 flex-1 overflow-hidden"
@@ -147,7 +147,7 @@ export default function Radar() {
         </div>
         <Suspense
           fallback={(
-            <div className="flex h-full items-center justify-center bg-slate-950">
+            <div className="flex h-full items-center justify-center">
               <div className="h-8 w-8 rounded-full border-4 border-slate-700 border-t-sky-400 animate-spin" />
             </div>
           )}

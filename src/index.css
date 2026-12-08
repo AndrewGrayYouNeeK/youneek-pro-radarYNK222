@@ -301,3 +301,105 @@
     text-overflow: ellipsis;
   }
 }
+/* ---------------------------------------------------------------------------
+   Fixed starry-night background (Apple Weather clear-night style).
+   One sky for the whole app shell, on every page. It never changes with the
+   weather, conditions or time of day. The stars are a static, tileable SVG
+   bundled into /assets, which the service worker caches, so it works offline.
+   No animation.
+   --------------------------------------------------------------------------- */
+:root {
+  --ynk-sky-top: #1e2340;
+  --ynk-sky-bottom: #3b4568;
+  --ynk-sky-gradient: linear-gradient(180deg, #1e2340 0%, #262c4e 45%, #31395c 75%, #3b4568 100%);
+  /* Faint, darker wispy cloud streaks near the top. */
+  --ynk-sky-wisps:
+    radial-gradient(ellipse 70% 9% at 18% 7%, rgba(10, 12, 30, 0.55) 0%, rgba(12, 15, 34, 0.18) 45%, transparent 72%),
+    radial-gradient(ellipse 55% 6% at 78% 14%, rgba(10, 12, 30, 0.45) 0%, rgba(12, 15, 34, 0.14) 50%, transparent 75%),
+    radial-gradient(ellipse 45% 5% at 45% 22%, rgba(10, 12, 30, 0.35) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 7% at 90% 3%, rgba(10, 12, 30, 0.4) 0%, transparent 72%);
+  --ynk-stars: url("./assets/starry-stars.svg");
+  /* Translucent frosted navy for panels and cards. */
+  --ynk-frost-bg: rgba(40, 50, 85, 0.62);
+  --ynk-frost-bg-strong: rgba(34, 42, 74, 0.82);
+  --ynk-frost-border: rgba(255, 255, 255, 0.14);
+}
+
+html,
+body,
+#root {
+  background-color: var(--ynk-sky-top);
+}
+
+.ynk-starry-sky {
+  background-color: var(--ynk-sky-top);
+  background-image: var(--ynk-stars), var(--ynk-sky-wisps), var(--ynk-sky-gradient);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-size: 420px 420px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+}
+
+/* Full-screen page roots that used to paint solid slate-950: show the shell sky. */
+.ynk-sky-clear {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Top header and bottom bar: translucent navy, so the shell's sky and stars show through. */
+.ynk-chrome-top {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(24, 29, 54, 0.28) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.ynk-chrome-bottom {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(22, 27, 50, 0.32) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Round dark tab buttons. */
+.ynk-tab-icon {
+  display: flex;
+  height: 2.25rem;
+  width: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(16, 20, 40, 0.55);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ynk-tab-active .ynk-tab-icon {
+  border-color: rgba(0, 255, 156, 0.55);
+  background-color: rgba(12, 16, 34, 0.85);
+  box-shadow: 0 0 12px rgba(0, 255, 156, 0.18);
+}
+
+/* Frosted navy panels and cards (rounded, translucent, blurred). */
+.ynk-frost {
+
+  background-color: var(--ynk-frost-bg) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+}
+
+.ynk-frost-strong {
+
+  background-color: var(--ynk-frost-bg-strong) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+
+/* Content cards on the non-map pages (bg-white/5) become frosted navy too. */
+.app-shell .bg-white\/5 {
+  background-color: rgba(40, 50, 85, 0.55);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+}
+
+.app-shell .hover\:bg-white\/10:hover {
+  background-color: rgba(60, 72, 112, 0.7);
+}

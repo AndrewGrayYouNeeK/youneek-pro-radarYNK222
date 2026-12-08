@@ -46,7 +46,7 @@ export default function AppHeader({ title }) {
   const showBack = !["/", "/Hourly", "/Daily", "/Radar", "/More"].includes(location.pathname);
 
   return (
-    <header className="sticky top-0 z-[1700] shrink-0 border-b border-white/10 bg-slate-950/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-[1700] shrink-0 ynk-chrome-top border-b border-white/10 backdrop-blur-xl">
       <div
         className="mx-auto flex w-full max-w-6xl items-center justify-between px-4"
         style={{

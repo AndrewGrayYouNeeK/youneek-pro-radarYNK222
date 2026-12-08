@@ -972,7 +972,7 @@ export default function RadarDisplay({
   return (
     <div className="relative h-full min-h-[400px] w-full select-none overscroll-none" {...pullToRefreshHandlers}>
       {!isMapReady && (
-        <div className="absolute inset-0 z-[900] flex items-center justify-center bg-slate-950">
+        <div className="absolute inset-0 z-[900] flex items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-white/80">
             <div className="h-10 w-10 rounded-full border-4 border-white/15 border-t-white/80 animate-spin"></div>
             <div className="text-xs font-medium tracking-[0.2em] text-white/60 uppercase">Loading Radar</div>
@@ -980,7 +980,7 @@ export default function RadarDisplay({
         </div>
       )}
       {isRefreshing && (
-        <div className="absolute left-1/2 z-[1200] -translate-x-1/2 rounded-full bg-slate-900/85 px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-sm" style={{ top: "calc(1rem + env(safe-area-inset-top))" }}>
+        <div className="absolute left-1/2 z-[1200] -translate-x-1/2 ynk-frost rounded-full bg-slate-900/85 px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-sm" style={{ top: "calc(1rem + env(safe-area-inset-top))" }}>
           Refreshing radar...
         </div>
       )}
@@ -1090,7 +1090,7 @@ export default function RadarDisplay({
             </LocationOffPrompt>
             <NotificationsOffPrompt className="w-full max-w-sm" />
             {(baseMapError || radarTileError) && (
-              <div className="pointer-events-auto rounded-2xl border border-white/10 bg-slate-950/95 px-3 py-2 text-xs text-slate-100 shadow">
+              <div className="pointer-events-auto ynk-frost rounded-2xl border border-white/10 bg-slate-950/95 px-3 py-2 text-xs text-slate-100 shadow">
                 <p>{baseMapError ? "Map tiles didn't load." : "Radar tiles didn't load."}</p>
                 <button type="button" onClick={retryMapTiles} className="mt-2 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950">
                   Retry
@@ -1106,7 +1106,7 @@ export default function RadarDisplay({
               <button
                 type="button"
                 onClick={() => setAlertAttempt((value) => value + 1)}
-                className="pointer-events-auto rounded-full bg-slate-950/95 px-3 py-1.5 text-[11px] font-semibold text-white"
+                className="pointer-events-auto ynk-frost rounded-full bg-slate-950/95 px-3 py-1.5 text-[11px] font-semibold text-white"
               >
                 Alerts didn&apos;t load. Retry
               </button>
@@ -1121,7 +1121,7 @@ export default function RadarDisplay({
               onClick={() => setIsLayersMenuOpen((value) => !value)}
               aria-expanded={isLayersMenuOpen}
               aria-label={isLayersMenuOpen ? "Close layers" : "Open layers"}
-              className="pointer-events-auto flex h-11 items-center gap-2 rounded-full bg-slate-950/90 px-4 text-sm font-semibold text-white shadow"
+              className="pointer-events-auto flex h-11 items-center gap-2 ynk-frost rounded-full bg-slate-950/90 px-4 text-sm font-semibold text-white shadow"
             >
               <Layers className="h-4 w-4" aria-hidden="true" />
               Layers
@@ -1195,7 +1195,7 @@ export default function RadarDisplay({
           )}
           {locationError && (
             <div className="pointer-events-none absolute inset-x-3 top-16 z-[1090]">
-              <div className="pointer-events-auto max-w-xs rounded-xl bg-slate-950/95 px-3 py-2 text-xs text-white shadow">
+              <div className="pointer-events-auto ynk-frost max-w-xs rounded-xl bg-slate-950/95 px-3 py-2 text-xs text-white shadow">
                 {locationError}
               </div>
             </div>

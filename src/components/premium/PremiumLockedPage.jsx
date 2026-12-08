@@ -6,10 +6,10 @@ import { GET_APP_URL, PREMIUM_FEATURES, PREMIUM_LABEL } from "@/lib/premium";
 /** Full page shown on the web preview for app-only pages (Contacts, NOAA Radio). */
 export default function PremiumLockedPage({ title }) {
   return (
-    <div className="flex h-[100dvh] flex-col bg-slate-950 text-white" data-premium-locked="web">
+    <div className="flex h-[100dvh] flex-col ynk-sky-clear text-white" data-premium-locked="web">
       <AppHeader title={title} />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 pb-28">
-        <div className="mx-auto max-w-md rounded-2xl border border-emerald-400/30 bg-slate-900/80 p-5">
+        <div className="mx-auto max-w-md ynk-frost rounded-2xl border border-emerald-400/30 bg-slate-900/80 p-5">
           <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             {PREMIUM_LABEL}

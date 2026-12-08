@@ -39,7 +39,7 @@ export default function BottomTab() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-[1800] select-none border-t border-white/10 bg-slate-950/95 backdrop-blur-xl"
+      className="fixed inset-x-0 bottom-0 z-[1800] select-none ynk-chrome-bottom border-t border-white/10 backdrop-blur-xl"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="mx-auto flex w-full max-w-3xl items-center justify-around px-2 py-1.5">
@@ -57,11 +57,14 @@ export default function BottomTab() {
                 else navigateToTab(tabKey);
               }}
               aria-label={`Open ${label}`}
-              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-xs font-medium transition-colors ${
-                active ? "bg-white/10 text-white" : "text-slate-400 hover:text-white"
+              aria-current={active ? "page" : undefined}
+              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1 text-xs font-medium transition-colors ${
+                active ? "ynk-tab-active text-white" : "text-slate-300 hover:text-white"
               }`}
             >
-              <Icon className="h-5 w-5" aria-hidden="true" />
+              <span className="ynk-tab-icon">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
               <span>{label}</span>
             </button>
           );

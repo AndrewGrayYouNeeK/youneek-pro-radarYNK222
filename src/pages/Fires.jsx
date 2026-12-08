@@ -31,7 +31,7 @@ export default function Fires() {
   }, [data, coords]);
 
   return (
-    <div className="flex h-[100dvh] flex-col bg-slate-950">
+    <div className="flex h-[100dvh] flex-col ynk-sky-clear">
       <AppHeader title="Fire Center" />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-28">
         <div className="mx-auto max-w-md space-y-4">
