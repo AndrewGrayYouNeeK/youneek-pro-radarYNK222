@@ -153,7 +153,7 @@ export default function Globe() {
   const pickCode = describeWeatherCode(pickCurrent?.weather_code);
 
   return (
-    <div className="flex h-[100dvh] flex-col bg-slate-950 pb-0">
+    <div className="flex h-[100dvh] flex-col ynk-sky-clear pb-0">
       <AppHeader title="3D Radar Globe" />
       <div className="relative min-h-0 flex-1 pb-16">
         <GlobeCanvas

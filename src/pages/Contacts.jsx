@@ -148,7 +148,7 @@ export default function Contacts() {
   };
 
   return (
-    <div className="flex h-[100dvh] flex-col bg-slate-950 text-white">
+    <div className="flex h-[100dvh] flex-col ynk-sky-clear text-white">
       <AppHeader title="Contacts" />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-28 pt-5">
       <div className="mx-auto max-w-md space-y-5">

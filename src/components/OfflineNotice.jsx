@@ -7,7 +7,7 @@ export default function OfflineNotice({ compact = false }) {
     <p
       className={
         compact
-          ? "pointer-events-none rounded-full bg-slate-950/90 px-3 py-1.5 text-[11px] text-slate-200 shadow"
+          ? "pointer-events-none ynk-frost rounded-full bg-slate-950/90 px-3 py-1.5 text-[11px] text-slate-200 shadow"
           : "rounded-2xl border border-white/10 bg-slate-900/90 px-3 py-2 text-xs leading-relaxed text-slate-300"
       }
       role="status"

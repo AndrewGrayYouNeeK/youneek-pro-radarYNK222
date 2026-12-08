@@ -103,7 +103,7 @@ export default function LayerSheet({
   const surfaceColors = SURFACE_SCALE[surfaceField];
 
   return (
-    <div className="absolute right-3 top-16 z-[1100] max-h-[calc(100%-8.5rem)] w-[min(20rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl border border-white/10 bg-slate-950/95 p-3 shadow-2xl">
+    <div className="absolute right-3 top-16 z-[1100] max-h-[calc(100%-8.5rem)] w-[min(20rem,calc(100%-1.5rem))] overflow-y-auto ynk-frost-strong rounded-2xl border border-white/10 bg-slate-950/95 p-3 shadow-2xl">
       <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Layers</div>
       {!premium && (
         <p className="mt-1 text-[11px] text-slate-400" data-premium-note="web">

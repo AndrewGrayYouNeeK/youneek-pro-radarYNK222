@@ -50,7 +50,7 @@ export default function LocationOffPrompt({
     <div
       role="status"
       data-location-off-prompt={variant}
-      className={`pointer-events-auto rounded-xl border border-emerald-400/40 bg-slate-950/90 font-mono text-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.18)] backdrop-blur-md ${
+      className={`pointer-events-auto ynk-frost rounded-xl border border-emerald-400/40 bg-slate-950/90 font-mono text-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.18)] backdrop-blur-md ${
         banner ? "px-3 py-2" : "p-3"
       } ${className}`}
     >

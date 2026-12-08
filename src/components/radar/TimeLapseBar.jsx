@@ -14,7 +14,7 @@ export default function TimeLapseBar({
   onRetry,
 }) {
   return (
-    <div className="pointer-events-auto flex max-w-[calc(100%-3.75rem)] flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-slate-950/90 px-3 py-2 shadow-xl backdrop-blur-md">
+    <div className="pointer-events-auto flex max-w-[calc(100%-3.75rem)] flex-wrap items-center gap-2 ynk-frost rounded-2xl border border-white/10 bg-slate-950/90 px-3 py-2 shadow-xl backdrop-blur-md">
       <button
         type="button"
         onClick={onToggleEnabled}

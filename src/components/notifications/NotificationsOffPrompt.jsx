@@ -21,7 +21,7 @@ export default function NotificationsOffPrompt({ className = "" }) {
     <div
       role="status"
       data-notifications-off-prompt="banner"
-      className={`pointer-events-auto rounded-xl border border-emerald-400/40 bg-slate-950/90 px-3 py-2 font-mono text-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.18)] backdrop-blur-md ${className}`}
+      className={`pointer-events-auto ynk-frost rounded-xl border border-emerald-400/40 bg-slate-950/90 px-3 py-2 font-mono text-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.18)] backdrop-blur-md ${className}`}
     >
       <div className="flex items-start gap-2">
         <BellOff className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
