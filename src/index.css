@@ -403,3 +403,229 @@ body,
 .app-shell .hover\:bg-white\/10:hover {
   background-color: rgba(60, 72, 112, 0.7);
 }
+
+/* ---------------------------------------------------------------------------
+   Weather-matched background (Apple Weather style). One layer behind all page
+   content inside the app shell. The radar map paints its own opaque base, so
+   nothing here is drawn over the radar imagery. Animations are CSS only, use a
+   capped number of elements, pause while the tab is hidden (.ynk-bg-paused),
+   and are switched off under prefers-reduced-motion.
+   --------------------------------------------------------------------------- */
+.app-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.ynk-weather-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--ynk-sky-top);
+  transition: background-color 0.8s ease;
+}
+
+/* Clear night (and fallback): the starry sky from #50. */
+.ynk-bg-clear-night {
+  background-image: var(--ynk-stars), var(--ynk-sky-wisps), var(--ynk-sky-gradient);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-size: 420px 420px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+}
+
+/* Clear day: blue sky, deeper at the top, lighter toward the horizon. */
+.ynk-bg-clear-day {
+  background-color: #2f7fd1;
+  background-image:
+    radial-gradient(ellipse 60% 30% at 80% 8%, rgba(255, 244, 200, 0.22) 0%, transparent 70%),
+    linear-gradient(180deg, #1f6cc4 0%, #3d8fdd 40%, #6fb2ec 75%, #9ccbf4 100%);
+}
+
+/* Cloudy / overcast: grey-blue sky. */
+.ynk-bg-cloudy {
+  background-color: #5f7890;
+  background-image: linear-gradient(180deg, #4c627a 0%, #637d96 45%, #7f97ab 100%);
+}
+
+.ynk-bg-clouds,
+.ynk-bg-mist,
+.ynk-bg-rain-layer,
+.ynk-bg-snow-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.ynk-bg-cloud {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(28px);
+  will-change: transform;
+}
+
+.ynk-bg-cloud-a {
+  top: 4%;
+  left: -30%;
+  width: 90%;
+  height: 22%;
+  background: radial-gradient(ellipse at center, rgba(236, 241, 246, 0.85) 0%, rgba(222, 230, 238, 0.5) 50%, transparent 78%);
+  animation: ynk-bg-drift 70s linear infinite;
+}
+
+.ynk-bg-cloud-b {
+  top: 26%;
+  left: -40%;
+  width: 110%;
+  height: 26%;
+  background: radial-gradient(ellipse at center, rgba(38, 52, 70, 0.55) 0%, rgba(38, 52, 70, 0.28) 55%, transparent 80%);
+  animation: ynk-bg-drift 95s linear infinite reverse;
+}
+
+.ynk-bg-cloud-c {
+  top: 55%;
+  left: -20%;
+  width: 80%;
+  height: 24%;
+  background: radial-gradient(ellipse at center, rgba(236, 241, 246, 0.7) 0%, rgba(224, 232, 239, 0.35) 50%, transparent 78%);
+  animation: ynk-bg-drift 120s linear infinite;
+}
+
+@keyframes ynk-bg-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(80vw); }
+}
+
+/* Rain / drizzle: dark grey sky. */
+.ynk-bg-rain {
+  background-color: #3a4452;
+  background-image: linear-gradient(180deg, #2d3541 0%, #3e4856 50%, #525d6c 100%);
+}
+
+/* Thunderstorm: darker, slightly blue-grey sky. */
+.ynk-bg-storm {
+  background-color: #232a38;
+  background-image: linear-gradient(180deg, #161b27 0%, #262e3e 55%, #364052 100%);
+}
+
+.ynk-bg-drop {
+  position: absolute;
+  top: -80px;
+  width: 2px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, rgba(215, 228, 242, 0) 0%, rgba(215, 228, 242, 0.95) 100%);
+  transform: rotate(8deg);
+  animation-name: ynk-bg-rain-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes ynk-bg-rain-fall {
+  from { transform: translate3d(0, 0, 0) rotate(8deg); }
+  to { transform: translate3d(-60px, 115vh, 0) rotate(8deg); }
+}
+
+/* Soft lightning: one gentle double glow about every 11 s, never a strobe. */
+.ynk-bg-lightning {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 70% 45% at 65% 0%, rgba(226, 232, 255, 0.85) 0%, rgba(200, 210, 255, 0.25) 45%, transparent 75%),
+    rgba(220, 226, 255, 0.18);
+  animation: ynk-bg-lightning 11s ease-in-out infinite;
+}
+
+@keyframes ynk-bg-lightning {
+  0%, 62%, 72%, 100% { opacity: 0; }
+  64% { opacity: 0.55; }
+  66% { opacity: 0.15; }
+  68% { opacity: 0.7; }
+  70% { opacity: 0.2; }
+}
+
+/* Snow: cool grey-blue sky with falling flakes. */
+.ynk-bg-snow {
+  background-color: #5b6a80;
+  background-image: linear-gradient(180deg, #46546a 0%, #5f6f86 50%, #7c8ba1 100%);
+}
+
+.ynk-bg-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
+  animation-name: ynk-bg-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes ynk-bg-snow-fall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--ynk-flake-drift, 0px), 110vh, 0); }
+}
+
+/* Fog / haze: flat misty grey with soft drifting bands. */
+.ynk-bg-fog {
+  background-color: #7d8894;
+  background-image: linear-gradient(180deg, #6b7682 0%, #838e9a 50%, #9aa4ae 100%);
+}
+
+.ynk-bg-mist-band {
+  position: absolute;
+  left: -40%;
+  width: 180%;
+  height: 30%;
+  filter: blur(22px);
+  will-change: transform;
+}
+
+.ynk-bg-mist-a {
+  top: 8%;
+  background: linear-gradient(90deg, transparent, rgba(240, 244, 247, 0.75) 30%, rgba(235, 240, 244, 0.4) 60%, transparent);
+  animation: ynk-bg-mist-drift 60s ease-in-out infinite alternate;
+}
+
+.ynk-bg-mist-b {
+  top: 38%;
+  background: linear-gradient(90deg, transparent, rgba(225, 232, 238, 0.6) 40%, rgba(244, 247, 249, 0.7) 70%, transparent);
+  animation: ynk-bg-mist-drift 80s ease-in-out infinite alternate-reverse;
+}
+
+.ynk-bg-mist-c {
+  top: 66%;
+  background: linear-gradient(90deg, transparent, rgba(240, 244, 247, 0.7) 35%, rgba(225, 232, 238, 0.45) 65%, transparent);
+  animation: ynk-bg-mist-drift 70s ease-in-out infinite alternate;
+}
+
+@keyframes ynk-bg-mist-drift {
+  from { transform: translateX(-8%); }
+  to { transform: translateX(8%); }
+}
+
+/* Keep the round tab buttons and header readable on bright skies. */
+.ynk-bg-clear-day ~ * .ynk-chrome-top,
+.ynk-bg-clear-day ~ * .ynk-chrome-bottom {
+  background-color: rgba(20, 40, 72, 0.38) !important;
+}
+
+/* Tab hidden: pause every background animation. */
+.ynk-bg-paused *,
+.ynk-bg-paused .ynk-bg-lightning {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ynk-weather-bg *,
+  .ynk-weather-bg .ynk-bg-lightning {
+    animation: none !important;
+  }
+  .ynk-bg-drop,
+  .ynk-bg-flake {
+    top: auto;
+  }
+  .ynk-bg-lightning {
+    opacity: 0;
+  }
+}

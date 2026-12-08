@@ -15,6 +15,7 @@ import LiveAlerts from "@/components/notifications/LiveAlerts";
 import { shouldShowSafetyOnboarding } from "@/lib/safety/onboarding";
 import { PREMIUM_UNLOCKED, isPathFree } from "@/lib/premium";
 import PremiumLockedPage from "@/components/premium/PremiumLockedPage";
+import WeatherBackground from "@/components/background/WeatherBackground";
 
 const Radar = lazy(() => import("./pages/Radar"));
 const Contacts = lazy(() => import("./pages/Contacts"));
@@ -69,7 +70,8 @@ function AppShell() {
   );
 
   return (
-    <div className="app-shell ynk-starry-sky h-[100dvh] w-full overflow-hidden text-white">
+    <div className="app-shell h-[100dvh] w-full overflow-hidden text-white">
+      <WeatherBackground />
       {showOnboarding && <OnboardingModal onDone={() => setShowOnboarding(false)} />}
       <LiveAlerts paused={showOnboarding} />
       <Suspense fallback={<DarkFallback />}>
