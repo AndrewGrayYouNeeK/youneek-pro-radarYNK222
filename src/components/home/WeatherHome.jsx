@@ -17,6 +17,7 @@ import StormRiskCard from "@/components/forecast/StormRiskCard";
 import RainArrivalAlert from "@/components/radar/RainArrivalAlert";
 import SafetyTextCard from "@/components/safety/SafetyTextCard";
 import PremiumOnly from "@/components/premium/PremiumOnly";
+import PremiumLockedSection from "@/components/premium/PremiumLockedSection";
 import useUnifiedWeather from "@/hooks/useUnifiedWeather";
 import { fetchPointAlerts } from "@/lib/api/outlook";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -93,11 +94,15 @@ export default function WeatherHome() {
 
       {data && (
         <>
-          <LightningProximityCard coords={coords} />
-          <StormRiskCard coords={coords} />
           <CurrentConditionsCard data={data.current} />
           <WeatherDetails data={data} />
-          <PremiumOnly>
+          <PremiumOnly fallback={<PremiumLockedSection title="Storm distance" />}>
+            <LightningProximityCard coords={coords} />
+          </PremiumOnly>
+          <PremiumOnly fallback={<PremiumLockedSection title="Severe storm risk" />}>
+            <StormRiskCard coords={coords} />
+          </PremiumOnly>
+          <PremiumOnly fallback={<PremiumLockedSection title="Rain in X minutes" />}>
             <section className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
               <h2 className="text-sm font-semibold text-white">{rainTimingLabel(data.minutes)}</h2>
               <div className="mt-3">
@@ -105,18 +110,22 @@ export default function WeatherHome() {
               </div>
             </section>
           </PremiumOnly>
-          <HourlyStrip hours={(data.hourly || []).slice(0, 24)} title="Hourly" />
-          <div className="text-right">
-            <Link to="/Hourly" className="text-sm font-medium text-sky-300">
-              Full hourly
-            </Link>
-          </div>
-          <DailyList days={(data.daily || []).slice(0, 10)} />
-          <div className="text-right">
-            <Link to="/Daily" className="text-sm font-medium text-sky-300">
-              10-day
-            </Link>
-          </div>
+          <PremiumOnly fallback={<PremiumLockedSection title="Hourly forecast" />}>
+            <HourlyStrip hours={(data.hourly || []).slice(0, 24)} title="Hourly" />
+            <div className="mt-4 text-right">
+              <Link to="/Hourly" className="text-sm font-medium text-sky-300">
+                Full hourly
+              </Link>
+            </div>
+          </PremiumOnly>
+          <PremiumOnly fallback={<PremiumLockedSection title="10-day forecast" />}>
+            <DailyList days={(data.daily || []).slice(0, 10)} />
+            <div className="mt-4 text-right">
+              <Link to="/Daily" className="text-sm font-medium text-sky-300">
+                10-day
+              </Link>
+            </div>
+          </PremiumOnly>
           <Link
             to="/Radar"
             className="flex items-center justify-between rounded-2xl border border-white/10 bg-sky-500/15 px-4 py-4 lg:hidden"
@@ -127,7 +136,10 @@ export default function WeatherHome() {
             </div>
             <Map className="h-6 w-6 text-sky-300" aria-hidden="true" />
           </Link>
-          <EnvironmentCards coords={coords} />
+          <PremiumOnly fallback={<PremiumLockedSection title="Air quality, UV and pollen" />}>
+            <EnvironmentCards coords={coords} />
+          </PremiumOnly>
+          <PremiumOnly>
           <div className="grid grid-cols-2 gap-2 text-sm">
             <Link to="/Astronomy" className="rounded-2xl border border-white/10 bg-white/5 px-3 py-3">
               <div className="text-xs text-slate-400">Moon</div>
@@ -140,6 +152,7 @@ export default function WeatherHome() {
               <div className="mt-1 font-semibold text-white">Hurricane tracker</div>
             </Link>
           </div>
+          </PremiumOnly>
           <p className="text-xs text-slate-500">
             {data.source === "weatherkit"
               ? "Conditions from Apple WeatherKit. Open-Meteo fills extra hours."

@@ -3,7 +3,7 @@ import { isNativePlatform } from "./native/runtime.js";
 /**
  * Free web preview vs the paid app.
  * The native (Capacitor) app is a $6.99 one-time purchase, so everything is unlocked there.
- * The website is a free preview with warnings only: base map, reflectivity radar (national
+ * The website is a free preview: current weather on the Now page, plus warnings: base map, reflectivity radar (national
  * mosaic) and loop, locate, tornado and severe thunderstorm warning/watch outlines, flood and
  * flash flood warning outlines, and the alert list/details. Everything else is in the app.
  * Gating is UI-only. Radar, velocity, tornado-hook, and alert code paths are unchanged in the app.
@@ -52,7 +52,7 @@ export const PREMIUM_LAYER_KEYS = [
 ];
 
 /** Web pages that stay free. Every other page shows the Premium in the app lock. */
-export const FREE_WEB_PATHS = ["/Radar", "/Privacy"];
+export const FREE_WEB_PATHS = ["/", "/Now", "/Radar", "/Privacy"];
 
 export function isPathFree(pathname, premium = PREMIUM_UNLOCKED) {
   if (premium) return true;
@@ -76,7 +76,7 @@ export const PREMIUM_FEATURES = [
   "Single NEXRAD sites, future radar, storm cells, storm reports, and mesoscale discussions",
   "Winter, heat, wind, fire weather, and flood watch polygons",
   "Satellite, surface maps, hurricanes, fires, earthquakes, fronts, and SPC outlooks",
-  "Forecasts: now, hourly, 10-day, and every weather page",
+  "Hourly and 10-day forecasts, and the other weather pages",
   "Safety contacts with I’m Safe and I Need Help texts",
   "NOAA Weather Radio",
 ];
