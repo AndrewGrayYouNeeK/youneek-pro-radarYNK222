@@ -111,3 +111,14 @@ test("radar, app shell, and pages gate premium UI with PREMIUM_UNLOCKED only", (
   assert.match(app, /<WebGate \/>/);
   assert.match(read("src/lib/premium.js"), /isNativePlatform\(\)/);
 });
+
+test("web Now page shows current conditions free and locks premium sub-sections", () => {
+  const home = read("src/components/home/WeatherHome.jsx");
+  assert.match(home, /<CurrentConditionsCard data=\{data\.current\} \/>/);
+  assert.doesNotMatch(home, /<PremiumOnly[^>]*>\s*<CurrentConditionsCard/);
+  for (const title of ["Storm distance", "Severe storm risk", "Rain in X minutes", "Hourly forecast", "10-day forecast"]) {
+    assert.ok(home.includes('<PremiumLockedSection title="' + title + '" />'), title);
+  }
+  assert.match(home, /<PremiumOnly fallback=\{<PremiumLockedSection title="Hourly forecast" \/>\}>\s*<HourlyStrip/);
+  assert.match(home, /<PremiumOnly fallback=\{<PremiumLockedSection title="10-day forecast" \/>\}>\s*<DailyList/);
+});

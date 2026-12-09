@@ -48,9 +48,9 @@ test("web free tier is warnings only; the app unlocks every layer", () => {
   }
 });
 
-test("web pages: only Radar and Privacy are free; the app opens every page", () => {
-  for (const path of ["/Radar", "/radar", "/Radar/", "/Privacy"]) assert.equal(isPathFree(path, false), true, path);
-  for (const path of ["/", "/Hourly", "/Daily", "/Forecast", "/More", "/Settings", "/Radio", "/Contacts", "/Lightning", "/Hurricanes", "/Briefing", "/Globe", "/Intercept", "/MapLayers"]) {
+test("web pages: Now, Radar and Privacy are free; the app opens every page", () => {
+  for (const path of ["/", "/Now", "/now", "/Radar", "/radar", "/Radar/", "/Privacy"]) assert.equal(isPathFree(path, false), true, path);
+  for (const path of ["/Hourly", "/Daily", "/Forecast", "/More", "/Settings", "/Radio", "/Contacts", "/Lightning", "/Hurricanes", "/Briefing", "/Globe", "/Intercept", "/MapLayers"]) {
     assert.equal(isPathFree(path, false), false, path);
     assert.equal(isPathFree(path, true), true, path);
   }
