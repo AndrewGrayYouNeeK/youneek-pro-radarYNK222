@@ -15,7 +15,7 @@ export default function PremiumLockedPage({ title }) {
             {PREMIUM_LABEL}
           </p>
           <h1 className="mt-2 text-xl font-bold">{title} is in the YouNeeK™ Pro Radar™ app</h1>
-          <p className="mt-2 text-sm text-slate-300">The website is a free preview. The app is $6.99 once, with everything unlocked:</p>
+          <p className="mt-2 text-sm text-slate-300">The website is a free preview. The app is $9.99 once, with everything unlocked:</p>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-200">
             {PREMIUM_FEATURES.map((feature) => (
               <li key={feature}>{feature}</li>

@@ -7,7 +7,7 @@ Back up `~/youneek-keys` first. Never put the keystore, passwords, or API tokens
 - iOS bundle ID: `com.base69facdfe1fbc3700e00a8387.app` (do not change it)
 - Android application ID: `com.youneek.proradar`
 - Team ID: `4NJ8T765L2`
-- Price: iOS one-time $6.99. Play is a paid app; use $6.99 to match iOS unless you choose another amount.
+- Price: iOS one-time $9.99. Play is a paid app; use $9.99 to match iOS unless you choose another amount.
 - Version: marketing / `versionName` is `1.0`. iOS build number and Android `versionCode` are `2`. Raise both for every later upload.
 - Privacy policy: https://youneekproradar.com/privacy
 - Support: https://youneekproradar.com/support
@@ -51,7 +51,7 @@ npx cap open ios
 ### If the App Store Connect listing is still there (Apple ID 6766993130)
 
 1. App Store Connect → the existing YouNeeK Pro Radar app.
-2. Select the new build. Set the price to the $6.99 one-time tier if it is not already.
+2. Select the new build. Set the price to the $9.99 one-time tier if it is not already.
 3. Privacy policy URL: https://youneekproradar.com/privacy
 4. Support URL: https://youneekproradar.com/support
 5. Fill in privacy labels from `docs/APP_STORE.md`.
@@ -66,7 +66,7 @@ The bundle ID and WeatherKit access were kept. Create a new app with the **same*
 2. Platform: iOS. Bundle ID: `com.base69facdfe1fbc3700e00a8387.app`.
 3. Name: YouNeeK Pro Radar. If that exact name is still reserved from the old record, Apple may make you wait, or use a close listing name until the old name is released. The name on the Home Screen stays YouNeeK Pro Radar.
 4. SKU: something stable such as `youneek-pro-radar`.
-5. Pricing and Availability: one-time $6.99. No subscriptions and no in-app purchases.
+5. Pricing and Availability: one-time $9.99. No subscriptions and no in-app purchases.
 6. Privacy policy URL: https://youneekproradar.com/privacy. Support URL: https://youneekproradar.com/support.
 7. Fill in privacy labels from `docs/APP_STORE.md`.
 8. Upload the build from Xcode as in the steps above, then add screenshots.
@@ -97,7 +97,7 @@ Replace any older `YouNeeK-Pro-Radar-1.0.aab` on your Desktop (that file is `ver
 
 1. Play Console → YouNeeK Pro Radar (`com.youneek.proradar`) → Test and release → Internal testing → Create release → upload the new `.aab`.
 2. App content → Data safety: fill the form from the Play answers in `docs/APP_STORE.md`. No ads, no advertising ID. Privacy policy: https://youneekproradar.com/privacy.
-3. Set the app as paid (typically $6.99 to match iOS) if the price is not already set.
+3. Set the app as paid (typically $9.99 to match iOS) if the price is not already set.
 4. Do not promote the release to production until you are ready.
 
 `android/app/google-services.json` is not in the repo. Android warning pushes need that file in a later change. The rest of the app still builds and runs without it.
