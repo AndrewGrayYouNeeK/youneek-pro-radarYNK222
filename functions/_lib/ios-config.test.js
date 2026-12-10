@@ -157,7 +157,7 @@ test("release steps name the team, bundle ID, and both App Store Connect cases",
   assert.match(steps, /App Store Connect/);
   assert.match(steps, /6766993130/);
   assert.match(steps, /was deleted/);
-  assert.match(steps, /\$6\.99/);
+  assert.match(steps, /\$9\.99/);
   assert.match(steps, /youneekproradar\.com\/privacy/);
   assert.match(steps, /youneekproradar\.com\/support/);
   const appfile = read("fastlane/Appfile");
