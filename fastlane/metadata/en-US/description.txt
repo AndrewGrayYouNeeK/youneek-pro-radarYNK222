@@ -1,18 +1,21 @@
-YouNeeK Pro Radar is a tactical weather radar app built for people who actually watch the sky.
+YouNeeK Pro Radar is a weather radar and severe-weather alert app for people who watch the sky.
 
 LIVE NEXRAD RADAR
-National base reflectivity mosaics from Iowa Mesonet, refreshed automatically. See storms as they develop.
+National base reflectivity mosaics from Iowa Mesonet, refreshed automatically, with base velocity, so you can see storms as they develop.
 
 NWS WARNING POLYGONS
-Tornado, severe thunderstorm, flood, and winter warnings drawn as real shapes on the map — not just text lists.
+Tornado, severe thunderstorm, flood, and winter warnings drawn as real shapes on the map, not just text lists.
 
 SAFETY CONTACTS: I’M SAFE & I NEED HELP
-Pick the people to text the first time you open the app. When a tornado or severe weather warning or watch covers you, tap I’m Safe or I Need Help to open a ready-to-send text with your location and a map link. You review it and tap Send. Contacts stay on your device.
+Pick the people to text the first time you open the app. When a warning or watch covers you, each of I’m Safe and I Need Help lets you text your contacts your location in one tap; you press Send yourself. Contacts stay on your device. For information only. Not a substitute for official warnings or 911.
 
 NOAA WEATHER RADIO
 Finds the nearest NOAA Weather Radio station and shows its call sign and frequency so you can tune your weather radio.
 
-CLEAN & FOCUSED
-Dark tactical interface. No ads. No subscriptions. One-time purchase.
+ALSO INCLUDED
+Current conditions, hourly and 10-day forecasts, storm distance, and rain-in-minutes.
+
+ONE PRICE
+$9.99 once. No ads. Dark tactical interface.
 
 Built for storm watchers, weather enthusiasts, and anyone who wants radar and safety in the same place.

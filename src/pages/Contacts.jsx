@@ -5,6 +5,7 @@ import AppHeader from "@/components/mobile/AppHeader";
 import useTabPageMemory from "@/hooks/useTabPageMemory";
 import { UserPlus, Trash2, Download, Upload, Phone, User, Shield, AlertTriangle } from "lucide-react";
 import SafetyTextActions from "@/components/safety/SafetyTextActions";
+import SafetyDisclaimer from "@/components/safety/SafetyDisclaimer";
 import useSafetyTexts from "@/hooks/useSafetyTexts";
 import { MAX_SHELTER_CONTACTS, loadShelterContacts, normalizeUsPhone, saveShelterContacts } from "@/lib/safety/sms";
 
@@ -160,6 +161,7 @@ export default function Contacts() {
           <p className="mt-1 text-sm text-slate-400">
             These people are stored only on this device. One tap on I’m Safe or I Need Help opens Messages with the text already written: the alert, where you are, and one map link. Nothing sends until you tap Send.
           </p>
+          <SafetyDisclaimer className="mt-2" />
         </div>
 
         {/* Add form */}
