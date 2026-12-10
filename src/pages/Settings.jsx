@@ -18,6 +18,7 @@ import { isNativePlatform } from "@/lib/native/runtime";
 import { UNIT_OPTIONS } from "@/lib/weather/units";
 import { useUnits } from "@/lib/UnitsContext";
 import LockScreenAlertsRow from "@/components/notifications/LockScreenAlertsRow";
+import GetAlertsButton from "@/components/notifications/GetAlertsButton";
 
 const APP_VERSION = "1.0.0";
 
@@ -173,6 +174,9 @@ export default function Settings() {
                 }
               />
             )}
+            <div className="px-1 py-2">
+              <GetAlertsButton />
+            </div>
             {isNativePlatform() && (
               <LockScreenAlertsRow Row={SettingRow} icon={Bell} />
             )}
