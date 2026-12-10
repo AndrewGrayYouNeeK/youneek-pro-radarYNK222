@@ -2,7 +2,7 @@ import { isNativePlatform } from "./native/runtime.js";
 
 /**
  * Free web preview vs the paid app.
- * The native (Capacitor) app is a $6.99 one-time purchase, so everything is unlocked there.
+ * The native (Capacitor) app is a $9.99 one-time purchase, so everything is unlocked there.
  * The website is a free preview: current weather on the Now page, plus warnings: base map, reflectivity radar (national
  * mosaic) and loop, locate, tornado and severe thunderstorm warning/watch outlines, flood and
  * flash flood warning outlines, and the alert list/details. Everything else is in the app.
