@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import useUnifiedWeather from "@/hooks/useUnifiedWeather";
-import { backgroundScene, readForcedBackground } from "@/lib/weather/backgroundScene";
+import { backgroundScene, readForcedBackground, backgroundIsNight, backgroundIsFrozen, readForcedFlag } from "@/lib/weather/backgroundScene";
 
 // Capped particle counts keep this light on phones.
 const RAIN_DROPS = 36;
@@ -97,6 +97,13 @@ export default function WeatherBackground() {
     Boolean(import.meta.env && import.meta.env.DEV)
   );
   const scene = backgroundScene(current, { hasLocation: Boolean(coords), forced });
+  const search = typeof window !== "undefined" ? window.location.search : "";
+  const isDev = Boolean(import.meta.env && import.meta.env.DEV);
+  const night = backgroundIsNight(current, {
+    hasLocation: Boolean(coords),
+    forced: readForcedFlag(search, "night", isDev),
+  });
+  const frozen = backgroundIsFrozen(current, { forced: readForcedFlag(search, "frozen", isDev) });
 
   const drops = useMemo(() => makeParticles(RAIN_DROPS, 1), []);
   const flakes = useMemo(() => makeParticles(SNOW_FLAKES, 7), []);
@@ -105,8 +112,12 @@ export default function WeatherBackground() {
 
   return (
     <div
-      className={"ynk-weather-bg ynk-bg-" + scene + (hidden ? " ynk-bg-paused" : "")}
+      className={"ynk-weather-bg ynk-bg-" + scene + (night ? " ynk-is-night" : "") +
+        (frozen ? " ynk-is-frozen" : "") +
+        (hidden ? " ynk-bg-paused" : "")}
       data-weather-bg={scene}
+      data-night={night ? "1" : "0"}
+      data-frozen={frozen ? "1" : "0"}
       aria-hidden="true"
     >
       {(scene === "cloudy") && (
@@ -126,6 +137,7 @@ export default function WeatherBackground() {
       {showRain && <Rain drops={drops} />}
       {scene === "storm" && <div className="ynk-bg-lightning" />}
       {scene === "snow" && <Snow flakes={flakes} />}
+      {frozen && <div className="ynk-bg-frost" />}
     </div>
   );
 }

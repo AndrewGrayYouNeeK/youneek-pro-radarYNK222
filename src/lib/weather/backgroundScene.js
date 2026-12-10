@@ -63,3 +63,50 @@ export function readForcedBackground(search, isDev = false) {
     return "";
   }
 }
+
+/**
+ * Day or night for the background. Reads the same daylight flag the current
+ * conditions card uses for its "Night" label (Open-Meteo is_day / WeatherKit
+ * daylight). Unknown counts as day. No data or no location: night (the starry
+ * fallback).
+ */
+export function backgroundIsNight(current, { hasLocation = true, forced = "" } = {}) {
+  const force = String(forced || "").trim().toLowerCase();
+  if (force === "1") return true;
+  if (force === "0") return false;
+  if (!hasLocation || !current) return true;
+  if (current.daylight === false || current.daylight === 0) return true;
+  if (current.is_day === 0 || current.is_day === false) return true;
+  return false;
+}
+
+/**
+ * Frozen look when the actual temperature is below 32 F. The stored current
+ * temperature is always Fahrenheit (Open-Meteo is requested in F, WeatherKit is
+ * converted to F), so the check does not depend on the user's display units.
+ * Feels-like is only used when the actual temperature is missing.
+ */
+export function backgroundIsFrozen(current, { forced = "" } = {}) {
+  const force = String(forced || "").trim().toLowerCase();
+  if (force === "1" || force === "true" || force === "frozen") return true;
+  if (force === "0" || force === "false") return false;
+  if (!current) return false;
+  const actual = current.temperature_2m;
+  const value = actual !== null && actual !== undefined && Number.isFinite(Number(actual))
+    ? Number(actual)
+    : Number(current.apparent_temperature);
+  return Number.isFinite(value) && value < 32;
+}
+
+/** Dev-only ?night=1|0 and ?frozen=1|0 overrides. Ignored in production builds. Returns "1", "0" or "". */
+export function readForcedFlag(search, name, isDev = false) {
+  if (!isDev) return "";
+  try {
+    const value = (new URLSearchParams(search || "").get(name) || "").trim().toLowerCase();
+    if (["1", "true", "night", "frozen"].includes(value)) return "1";
+    if (["0", "false", "day"].includes(value)) return "0";
+    return "";
+  } catch {
+    return "";
+  }
+}

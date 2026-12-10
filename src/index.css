@@ -610,6 +610,93 @@ body,
   background-color: rgba(20, 40, 72, 0.38) !important;
 }
 
+
+/* ------------------------------------------------------------------
+   Night variants. .ynk-is-night is set from the same daylight flag the
+   current conditions card uses ("Night"). Clear night already uses the
+   starry sky, so it is left as is.
+   ------------------------------------------------------------------ */
+/* Dim night sky behind the scene. */
+.ynk-is-night.ynk-bg-cloudy {
+  background-color: #1d2a3d;
+  background-image:
+    var(--ynk-stars),
+    linear-gradient(180deg, #0f1a2e 0%, #1b2a40 50%, #2a3b52 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 420px 420px, 100% 100%;
+}
+.ynk-is-night.ynk-bg-rain {
+  background-color: #161d29;
+  background-image: linear-gradient(180deg, #0c111a 0%, #161d29 50%, #232c3a 100%);
+}
+.ynk-is-night.ynk-bg-storm {
+  background-color: #0d1018;
+  background-image: linear-gradient(180deg, #05070d 0%, #0f131d 55%, #1a2030 100%);
+}
+.ynk-is-night.ynk-bg-snow {
+  background-color: #22304a;
+  background-image:
+    var(--ynk-stars),
+    linear-gradient(180deg, #101a2e 0%, #1d2b45 50%, #2c3c58 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 420px 420px, 100% 100%;
+}
+.ynk-is-night.ynk-bg-fog {
+  background-color: #2a3240;
+  background-image: linear-gradient(180deg, #1b2230 0%, #2b3342 50%, #3b4454 100%);
+}
+
+/* Night clouds and mist: darker, moonlit grey instead of bright white. */
+.ynk-is-night .ynk-bg-cloud {
+  filter: blur(28px) brightness(0.42) saturate(0.7);
+}
+.ynk-is-night .ynk-bg-mist-band {
+  filter: blur(22px) brightness(0.45);
+}
+
+/* ------------------------------------------------------------------
+   Frozen look: below 32 F actual temperature. Static (no animation),
+   layers on top of every scene and both day and night. It lives inside
+   the z-index -1 background layer, so it never paints over content or
+   the radar imagery.
+   ------------------------------------------------------------------ */
+.ynk-bg-frost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    /* icy corners */
+    radial-gradient(ellipse 55% 30% at 0% 0%, rgba(240, 250, 255, 0.85) 0%, rgba(206, 232, 250, 0.42) 40%, transparent 72%),
+    radial-gradient(ellipse 55% 30% at 100% 0%, rgba(240, 250, 255, 0.85) 0%, rgba(206, 232, 250, 0.42) 40%, transparent 72%),
+    radial-gradient(ellipse 55% 30% at 0% 100%, rgba(240, 250, 255, 0.78) 0%, rgba(206, 232, 250, 0.38) 40%, transparent 72%),
+    radial-gradient(ellipse 55% 30% at 100% 100%, rgba(240, 250, 255, 0.78) 0%, rgba(206, 232, 250, 0.38) 40%, transparent 72%),
+    /* frost lines along the edges */
+    linear-gradient(180deg, rgba(225, 242, 255, 0.34) 0%, transparent 7%),
+    linear-gradient(0deg, rgba(225, 242, 255, 0.30) 0%, transparent 7%),
+    linear-gradient(90deg, rgba(225, 242, 255, 0.28) 0%, transparent 6%),
+    linear-gradient(270deg, rgba(225, 242, 255, 0.28) 0%, transparent 6%),
+    /* cool blue-white tint over the whole scene */
+    rgba(196, 224, 246, 0.2);
+}
+/* Small ice crystals in the corners (static). */
+.ynk-bg-frost::before,
+.ynk-bg-frost::after {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  opacity: 0.8;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 42% 12%, rgba(255, 255, 255, 0.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 30% 48%, rgba(255, 255, 255, 0.8) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 62% 34%, rgba(255, 255, 255, 0.7) 0 1px, transparent 2px),
+    radial-gradient(circle at 12% 66%, rgba(255, 255, 255, 0.7) 0 1px, transparent 2px);
+}
+.ynk-bg-frost::before { top: 0; left: 0; }
+.ynk-bg-frost::after { bottom: 0; right: 0; transform: rotate(180deg); }
+
+
 /* Tab hidden: pause every background animation. */
 .ynk-bg-paused *,
 .ynk-bg-paused .ynk-bg-lightning {

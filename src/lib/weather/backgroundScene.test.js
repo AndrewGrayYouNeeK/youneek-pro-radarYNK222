@@ -33,3 +33,47 @@ test("dev override only applies in dev and only for known scenes", () => {
   assert.equal(readForcedBackground("?bg=lava", true), "");
   assert.equal(backgroundScene(null, { forced: "rain" }), "rain");
 });
+
+import { backgroundIsNight, backgroundIsFrozen, readForcedFlag } from "./backgroundScene.js";
+
+test("night flag follows the daylight flag for every condition", () => {
+  assert.equal(backgroundIsNight({ weather_code: 3, daylight: false }), true);
+  assert.equal(backgroundIsNight({ weather_code: 3, daylight: true }), false);
+  assert.equal(backgroundIsNight({ weather_code: 61, is_day: 0 }), true);
+  assert.equal(backgroundIsNight({ weather_code: 61, is_day: 1 }), false);
+  assert.equal(backgroundIsNight({ weather_code: 3 }), false);
+});
+
+test("night flag: no data or no location is the starry-night fallback", () => {
+  assert.equal(backgroundIsNight(null), true);
+  assert.equal(backgroundIsNight({ daylight: true }, { hasLocation: false }), true);
+});
+
+test("night override only applies when forced", () => {
+  assert.equal(backgroundIsNight({ daylight: true }, { forced: "1" }), true);
+  assert.equal(backgroundIsNight({ daylight: false }, { forced: "0" }), false);
+});
+
+test("frozen when actual temperature is below 32 F", () => {
+  assert.equal(backgroundIsFrozen({ temperature_2m: 31.9 }), true);
+  assert.equal(backgroundIsFrozen({ temperature_2m: 32 }), false);
+  assert.equal(backgroundIsFrozen({ temperature_2m: -5 }), true);
+});
+
+test("feels-like only used when actual temperature is missing", () => {
+  // Columbia case: actual 38 F, feels like 28.7 F -> not frozen
+  assert.equal(backgroundIsFrozen({ temperature_2m: 38, apparent_temperature: 28.7 }), false);
+  assert.equal(backgroundIsFrozen({ temperature_2m: null, apparent_temperature: 28.7 }), true);
+  assert.equal(backgroundIsFrozen({ apparent_temperature: 40 }), false);
+  assert.equal(backgroundIsFrozen({}), false);
+  assert.equal(backgroundIsFrozen(null), false);
+});
+
+test("dev flag overrides", () => {
+  assert.equal(readForcedFlag("?night=1", "night", true), "1");
+  assert.equal(readForcedFlag("?night=0", "night", true), "0");
+  assert.equal(readForcedFlag("?frozen=1", "frozen", true), "1");
+  assert.equal(readForcedFlag("?frozen=1", "frozen", false), "");
+  assert.equal(backgroundIsFrozen({ temperature_2m: 50 }, { forced: "1" }), true);
+  assert.equal(backgroundIsFrozen({ temperature_2m: 10 }, { forced: "0" }), false);
+});
