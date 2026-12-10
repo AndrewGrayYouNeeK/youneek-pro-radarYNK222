@@ -716,3 +716,51 @@ body,
     opacity: 0;
   }
 }
+
+/* Rotation markers (MESO / TVS) */
+.ynk-rot-icon {
+  background: transparent;
+  border: none;
+  filter: drop-shadow(0 0 4px rgba(2, 6, 23, 0.9));
+}
+.ynk-rot-popup .leaflet-popup-content-wrapper {
+  background: rgba(2, 6, 23, 0.96);
+  color: #e2e8f0;
+  border: 1px solid rgba(74, 222, 128, 0.55);
+  border-radius: 10px;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.18);
+}
+.ynk-rot-popup .leaflet-popup-tip {
+  background: rgba(2, 6, 23, 0.96);
+  border: 1px solid rgba(74, 222, 128, 0.55);
+}
+.ynk-rot-popup .leaflet-popup-content {
+  margin: 10px 12px;
+  font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ynk-rot-popup .leaflet-popup-close-button {
+  color: #86efac;
+}
+.ynk-rot-pop-title {
+  margin-bottom: 4px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #fbbf24;
+}
+.ynk-rot-pop[data-kind="TVS"] .ynk-rot-pop-title {
+  color: #ff5cb0;
+}
+.ynk-rot-pop table {
+  border-collapse: collapse;
+}
+.ynk-rot-pop th {
+  padding: 1px 10px 1px 0;
+  text-align: left;
+  font-weight: 400;
+  color: #86efac;
+  white-space: nowrap;
+}
+.ynk-rot-pop td {
+  padding: 1px 0;
+  color: #f8fafc;
+}
