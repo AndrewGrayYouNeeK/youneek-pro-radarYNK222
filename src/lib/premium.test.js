@@ -4,6 +4,8 @@ import {
   GET_APP_URL,
   PREMIUM_LAYER_KEYS,
   PREMIUM_UNLOCKED,
+  hasChasePack,
+  isChasePackFeature,
   isFreeFloodFeature,
   isLayerLocked,
   isPathFree,
@@ -46,6 +48,15 @@ test("web free tier is warnings only; the app unlocks every layer", () => {
     assert.equal(isLayerLocked(key, false), true, key);
     assert.equal(isLayerLocked(key, true), false, key);
   }
+});
+
+test("rotation markers go through the chase pack helper: app unlocked, web locked", () => {
+  assert.equal(isChasePackFeature("rotation"), true);
+  assert.equal(isChasePackFeature("cells"), false);
+  assert.equal(hasChasePack(true), true);
+  assert.equal(hasChasePack(false), false);
+  assert.equal(isLayerLocked("rotation", false), true);
+  assert.equal(isLayerLocked("rotation", true), false);
 });
 
 test("web pages: Now, Radar and Privacy are free; the app opens every page", () => {

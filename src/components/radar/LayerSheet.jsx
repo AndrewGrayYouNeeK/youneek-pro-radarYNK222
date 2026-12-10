@@ -10,6 +10,11 @@ const VELOCITY_SCALE = [
   { label: "Range folding", color: "#a855f7" },
 ];
 
+const ROTATION_SCALE = [
+  { label: "TVS (tornado vortex signature)", color: "#ff1f8f" },
+  { label: "MESO (mesocyclone)", color: "#fbbf24" },
+];
+
 const REFLECTIVITY_SCALE = [
   { label: "65+ dBZ", color: "#d946ef" },
   { label: "55 dBZ", color: "#ef4444" },
@@ -128,6 +133,12 @@ export default function LayerSheet({
               onClick={() => onProductChange(id)}
             />
           ))}
+          <Chip
+            label="Rotation"
+            active={Boolean(toggles.rotation)}
+            locked={locked("rotation")}
+            onClick={() => onToggle("rotation")}
+          />
         </div>
         <label className="mt-2 block">
           <span className="text-[10px] uppercase tracking-[0.14em] text-slate-500">NEXRAD site</span>
@@ -264,6 +275,7 @@ export default function LayerSheet({
               ))}
             </div>
           )}
+          {toggles.rotation && !locked("rotation") && ROTATION_SCALE.map((row) => <LegendRow key={row.label} {...row} />)}
           {satelliteMode === "visible" && <p className="text-[11px] text-slate-300">GOES visible, NASA GIBS</p>}
           {satelliteMode === "ir" && <p className="text-[11px] text-slate-300">Cloud-top infrared</p>}
           {satelliteMode === "vapor" && <p className="text-[11px] text-slate-300">Water vapor</p>}

@@ -64,7 +64,7 @@ test("web layer sheet shows only radar and warnings unlocked", () => {
   for (const label of [
     "Future", "Single NEXRAD sites", "Visible", "Infrared", "Water vapor", "Temperature", "Wind", "Precip",
     "Storm reports", "Storm cells", "Hurricanes", "Fire detects", "Fire perimeters", "Snow", "Air quality",
-    "Earthquakes", "Fronts", "SPC Day 1", "SPC Day 2", "SPC Day 3", "Mesoscale", "Winter", "Heat", "Wind alert", "Fire weather",
+    "Earthquakes", "Fronts", "Rotation", "SPC Day 1", "SPC Day 2", "SPC Day 3", "Mesoscale", "Winter", "Heat", "Wind alert", "Fire weather",
   ]) {
     assert.ok(lockedLabels.includes(label), label);
   }
@@ -81,6 +81,7 @@ test("native layer sheet shows every layer unlocked", () => {
   assert.equal(html.includes('data-locked="premium"'), false);
   assert.equal(html.includes("data-premium-note"), false);
   assert.match(html, /Velocity|velocity/);
+  assert.match(html, />Rotation</);
 });
 
 test("PremiumOnly hides premium on web and shows it in the app", () => {
