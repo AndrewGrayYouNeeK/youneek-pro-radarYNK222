@@ -10,6 +10,7 @@ import EnvironmentCards from "@/components/forecast/EnvironmentCards";
 import AlertBanner from "@/components/home/AlertBanner";
 import WeatherDetails from "@/components/forecast/WeatherDetails";
 import LegacyBrand from "@/components/home/LegacyBrand";
+import GetAlertsButton from "@/components/notifications/GetAlertsButton";
 import WeatherSkeleton from "@/components/home/WeatherSkeleton";
 import LoadError from "@/components/LoadError";
 import LightningProximityCard from "@/components/forecast/LightningProximityCard";
@@ -68,6 +69,7 @@ export default function WeatherHome() {
         <RainArrivalAlert presentation="inline" />
       </PremiumOnly>
       <LegacyBrand />
+      <GetAlertsButton />
       <LocationPicker />
       <AlertBanner alerts={alerts} />
       <PremiumOnly>

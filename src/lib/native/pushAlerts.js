@@ -162,8 +162,28 @@ function getDeviceToken(timeoutMs = 15000) {
   return tokenPromise;
 }
 
+export const ALERTS_OPTED_OUT_KEY = "alertsOptedOut_v1";
+
+/** User tapped "Turn off" on the Get Alerts button. Kept on the phone only. */
+export function alertsOptedOut() {
+  try {
+    return storage()?.getItem(ALERTS_OPTED_OUT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function setAlertsOptedOut(value) {
+  try {
+    if (value) storage()?.setItem(ALERTS_OPTED_OUT_KEY, "1");
+    else storage()?.removeItem(ALERTS_OPTED_OUT_KEY);
+  } catch {
+    /* private mode */
+  }
+}
+
 /** Notifications were turned off: delete this phone's token and zones from the Worker. */
-async function dropServerRegistration() {
+export async function dropServerRegistration() {
   const previous = readJson(PUSH_REGISTRATION_KEY);
   if (!previous?.token) return;
   try {
@@ -186,6 +206,10 @@ export async function syncPushRegistration(location) {
   if (!isNativePlatform()) return { ok: false, reason: "web" };
   const cell = coarseCell(location?.lat, location?.lon);
   if (!cell) return { ok: false, reason: "no-location" };
+  if (alertsOptedOut()) {
+    await dropServerRegistration();
+    return { ok: false, reason: "opted-out" };
+  }
   const permission = await readNotifyPermission();
   if (permission !== "granted") {
     if (permission === "denied") await dropServerRegistration();
@@ -216,6 +240,7 @@ export async function syncPushRegistration(location) {
 export async function notifyNewWarningsLocally(alerts) {
   if (!isNativePlatform()) return 0;
   if (serverPushActive(readJson(PUSH_REGISTRATION_KEY))) return 0;
+  if (alertsOptedOut()) return 0;
   if ((await readNotifyPermission()) !== "granted") return 0;
   const notified = readJson(LOCAL_SENT_KEY) || [];
   const fresh = newLocalWarnings(alerts, Array.isArray(notified) ? notified : []);
