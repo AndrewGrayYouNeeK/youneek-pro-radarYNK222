@@ -1,6 +1,7 @@
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import LocationOffPrompt from "@/components/location/LocationOffPrompt";
+import SafetyDisclaimer from "@/components/safety/SafetyDisclaimer";
 import useLocationStatus from "@/hooks/useLocationStatus";
 import { useLocation } from "@/lib/LocationContext";
 import { hapticImpact } from "@/lib/native/haptics";
@@ -73,6 +74,7 @@ export default function SafetyTextActions({ compact = false, coords = null, aler
           {NEED_HELP_LABEL}
         </button>
       </div>
+      <SafetyDisclaimer />
       {showLocationPrompt && (locationStatus.off || sentWithoutLocation) && (
         <LocationOffPrompt variant="inline" force={sentWithoutLocation} />
       )}
