@@ -7,36 +7,39 @@ const LINKS = [
   { to: "/Globe", label: "3D globe", icon: Globe2 },
 ];
 
+/** Compact brand row at the top of Now, so current conditions are the first thing people see. */
 export default function LegacyBrand() {
   return (
-    <section className="overflow-hidden rounded-3xl border border-[#00ff9c]/30 bg-black">
+    <section
+      data-brand-compact="true"
+      className="flex items-center gap-2.5 rounded-2xl border border-[#00ff9c]/30 bg-black/70 px-2.5 py-2 backdrop-blur-md"
+    >
       <img
         src="/neon/logo-1.png"
         alt="YouNeeK neon sign"
-        className="h-44 w-full bg-black object-contain"
+        className="h-9 w-14 shrink-0 rounded-lg bg-black object-cover"
       />
-      <div className="space-y-3 px-4 py-4">
-        <div>
-          <h2 className="text-lg font-bold tracking-tight text-white">YouNeeK™ Pro Radar™</h2>
-          <p className="mt-1 text-xs text-white/60">
-            By <span className="text-[#00ff9c]">Andrew Gray</span>
-          </p>
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          {LINKS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="flex flex-col items-center gap-1 rounded-2xl border border-[#00ff9c]/25 bg-black px-2 py-2 text-center text-[11px] font-semibold text-[#00ff9c]"
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </div>
+      <div className="min-w-0 flex-1 leading-tight">
+        <h2 className="truncate text-[13px] font-bold tracking-tight text-white">YouNeeK™ Pro Radar™</h2>
+        <p className="truncate text-[10px] text-white/60">
+          By <span className="text-[#00ff9c]">Andrew Gray</span>
+        </p>
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        {LINKS.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              aria-label={item.label}
+              title={item.label}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#00ff9c]/25 bg-black text-[#00ff9c]"
+            >
+              <Icon className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
