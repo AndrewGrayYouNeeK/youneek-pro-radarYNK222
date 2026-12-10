@@ -70,6 +70,8 @@
 	<string>Dark</string>
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleLightContent</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>YouNeeK Pro Radar only uses your location while the app is open, to show radar and alerts for your area and to put a map link in your I’m Safe and I Need Help texts.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>YouNeeK Pro Radar needs your location to show radar and alerts for your area and to put a map link in your I’m Safe and I Need Help texts.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
