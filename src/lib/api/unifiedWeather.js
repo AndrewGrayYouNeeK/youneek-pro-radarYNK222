@@ -17,6 +17,8 @@ import {
 } from "@/lib/weather/openmeteo";
 import { describeWeatherCode } from "@/lib/weather/conditions";
 import { refineMinuteSeries } from "@/lib/weather/rainTiming";
+import { trimForecastWindow } from "@/lib/weather/days";
+export { trimForecastWindow } from "@/lib/weather/days";
 
 function withLabels(rows) {
   return rows.map((row) => {
@@ -54,6 +56,7 @@ export function bundleOpenMeteo(openMeteo) {
     weatherKitMinutes: [],
     alerts: [],
     extras: adaptOpenMeteoExtras(openMeteo),
+    timezone: openMeteo?.timezone,
   };
 }
 
@@ -74,6 +77,7 @@ export function enrichWithWeatherKit(base, kitData) {
     details,
     attributionUrl: details.attributionUrl,
     extras: base?.extras || null,
+    timezone: base?.timezone,
   };
 }
 

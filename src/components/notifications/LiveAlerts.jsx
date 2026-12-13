@@ -8,6 +8,7 @@ import {
   notifyNewWarningsLocally,
   syncPushRegistration,
 } from "@/lib/native/pushAlerts";
+import { RAIN_SOON_PREF_EVENT } from "@/lib/rainAlert";
 
 const LOCAL_POLL_MS = 2 * 60 * 1000;
 
@@ -39,7 +40,15 @@ export default function LiveAlerts({ paused = false }) {
         handle = value;
       })
       .catch(() => {});
-    return () => handle?.remove?.();
+    // Re-register right away when "Rain starting soon" is switched on or off in Settings.
+    const onPrefChange = () => {
+      syncPushRegistration(latest.current).catch(() => {});
+    };
+    window.addEventListener(RAIN_SOON_PREF_EVENT, onPrefChange);
+    return () => {
+      handle?.remove?.();
+      window.removeEventListener(RAIN_SOON_PREF_EVENT, onPrefChange);
+    };
   }, [native, paused, lat, lon]);
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { deviceTimeZone } from "@/lib/weather/days";
 import { WEATHERKIT_DATASETS } from "@/lib/weather/weatherkit-datasets";
 
 export class WeatherKitNotConfiguredError extends Error {
@@ -14,6 +15,10 @@ export async function fetchWeatherKit(lat, lon, dataSets = WEATHERKIT_DATASETS) 
     lon: String(lon),
     dataSets,
   });
+  // Lets the Worker ask WeatherKit to roll daily forecasts up in this timezone
+  // when it cannot resolve the location's own timezone.
+  const timeZone = deviceTimeZone();
+  if (timeZone) params.set("timezone", timeZone);
 
   const response = await fetch(`/api/weather?${params.toString()}`, { signal: AbortSignal.timeout(12000) });
 

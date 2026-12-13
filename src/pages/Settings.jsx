@@ -11,14 +11,16 @@ import SafetyTextCard from "@/components/safety/SafetyTextCard";
 import PremiumOnly from "@/components/premium/PremiumOnly";
 import PremiumPill from "@/components/premium/PremiumPill";
 import MoreFromYouneekRow from "@/components/settings/MoreFromYouneekRow";
+import ChasePackSettingsSection from "@/components/settings/ChasePackSettingsSection";
 import { Switch } from "@/components/ui/switch";
-import { ChevronRight, Radio, Bell, Shield, Info, Trash2, AlertTriangle, Gauge, Zap, CloudSun } from "lucide-react";
+import { ChevronRight, Radio, Bell, Shield, Info, Trash2, AlertTriangle, Gauge, Zap, CloudSun, CloudRain } from "lucide-react";
 import { getPref, setPref } from "@/lib/prefs";
 import { isNativePlatform } from "@/lib/native/runtime";
 import { UNIT_OPTIONS } from "@/lib/weather/units";
 import { useUnits } from "@/lib/UnitsContext";
 import LockScreenAlertsRow from "@/components/notifications/LockScreenAlertsRow";
 import GetAlertsButton from "@/components/notifications/GetAlertsButton";
+import { rainSoonEnabled, setRainSoon } from "@/lib/native/rainNotify";
 
 const APP_VERSION = "1.0.0";
 
@@ -95,12 +97,29 @@ export default function Settings() {
   const [autoTune, setAutoTune] = useState(() => localStorage.getItem("pref_autoTune") !== "false");
   const [notifyHurricane, setNotifyHurricane] = useState(() => localStorage.getItem("pref_notifyHurricane") !== "false");
   const [browserAlerts, setBrowserAlerts] = useState(() => getPref("pref_browserAlerts", false));
+  const [rainSoon, setRainSoonState] = useState(() => rainSoonEnabled());
+  const [rainSoonNote, setRainSoonNote] = useState("");
   const [showAbout, setShowAbout] = useState(false);
   const [weatherKit, setWeatherKit] = useState(null);
 
   const handleToggle = (key, setter) => (val) => {
     setter(val);
     setPref(key, val);
+  };
+
+  // Permission is requested here, when the user turns the toggle on, and nowhere else.
+  const handleRainSoon = async (value) => {
+    setRainSoonNote("");
+    setRainSoonState(value);
+    const result = await setRainSoon(value);
+    setRainSoonState(result.enabled);
+    if (value && !result.enabled) {
+      setRainSoonNote(
+        result.permission === "denied"
+          ? "Notifications are blocked for this app. Allow them in system settings, then turn this on again."
+          : "Notifications are not available here, so this stays off."
+      );
+    }
   };
 
   useEffect(() => {
@@ -136,7 +155,23 @@ export default function Settings() {
             <SafetyReminderCard />
             <SafetyContactsLink />
           </PremiumOnly>
+          <ChasePackSettingsSection />
           <Section title="Notifications">
+            <SettingRow
+              icon={CloudRain}
+              label="Rain starting soon"
+              sublabel={
+                rainSoonNote ||
+                "Notify when rain or snow is about to start within the hour. Checked on this device; only a rounded location is shared if lock-screen alerts are on."
+              }
+              right={
+                <Switch
+                  checked={rainSoon}
+                  onCheckedChange={handleRainSoon}
+                  aria-label="Toggle rain starting soon notifications"
+                />
+              }
+            />
             <SettingRow
               icon={Bell}
               label="Rain arrival alerts"
@@ -324,8 +359,8 @@ export default function Settings() {
                   Included with the app: live NEXRAD, global + future radar, 3D radar globe, lightning
                   proximity, tropical cyclones, wildfires, satellite, NOAA Weather Radio, Emergency and
                   I’m Safe / I Need Help texts, 168-hour / 16-day forecasts, minute precipitation, AQI, pollen, UV,
-                  SPC storm risk, hurricane and fire centers, and unit conversion. Every WeatherBug-class
-                  premium layer ships unlocked.
+                  SPC storm risk, hurricane and fire centers, and unit conversion. Base and storm-relative
+                  velocity, rotation markers, and storm tracks are in the optional Chase Pack subscription.
                 </p>
                 <p className="text-slate-500">
                   Data sources: Iowa Mesonet · RainViewer · NHC · api.weather.gov · Apple WeatherKit · Open-Meteo

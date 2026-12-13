@@ -1,4 +1,4 @@
-import { filterUpcomingDays, forecastDayKey, localDayKey } from "@/lib/weather/days";
+import { filterUpcomingDays, filterUpcomingHours, todayIndex as todayIndexOf } from "@/lib/weather/days";
 
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
@@ -99,11 +99,9 @@ export function adaptOpenMeteoCurrent(payload) {
     previousPressure != null && current.pressure_msl != null ? current.pressure_msl - previousPressure : null;
   const pressureTrend =
     pressureDelta == null ? "" : pressureDelta > 0.5 ? "rising" : pressureDelta < -0.5 ? "falling" : "steady";
-  const todayKey = localDayKey();
-  const todayIndex = Math.max(
-    0,
-    (daily.time || []).findIndex((date) => forecastDayKey(date) >= todayKey)
-  );
+  const todayIndex = (daily.time || []).length
+    ? todayIndexOf(daily.time, (date) => date, new Date(), payload.timezone)
+    : 0;
   const uv =
     hourIndex >= 0 ? hourly.uv_index?.[hourIndex] : daily.uv_index_max?.[todayIndex] ?? daily.uv_index_max?.[0];
 
@@ -139,10 +137,8 @@ export function adaptOpenMeteoCurrent(payload) {
 
 export function adaptOpenMeteoHourly(payload, limit = 168) {
   const hourly = payload.hourly || {};
-  const now = Date.now() - 30 * 60 * 1000;
   const rows = [];
   (hourly.time || []).forEach((time, index) => {
-    if (Date.parse(time) < now) return;
     rows.push({
       time,
       temperature: Math.round(hourly.temperature_2m?.[index] ?? 0),
@@ -155,7 +151,8 @@ export function adaptOpenMeteoHourly(payload, limit = 168) {
       weather_code: hourly.weather_code?.[index] ?? 0,
     });
   });
-  return rows.slice(0, limit);
+  // Keep the current hour (even past :30) and drop earlier hours.
+  return filterUpcomingHours(rows, new Date(), payload.timezone, limit);
 }
 
 export function adaptOpenMeteoDaily(payload) {
@@ -173,7 +170,7 @@ export function adaptOpenMeteoDaily(payload) {
     label: "",
     weather_code: daily.weather_code?.[index] ?? 0,
   }));
-  return filterUpcomingDays(rows);
+  return filterUpcomingDays(rows, new Date(), payload.timezone);
 }
 
 export function adaptOpenMeteoMinutes(payload) {

@@ -6,10 +6,12 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { isNativePlatform } from "./runtime.js";
 import { openExternalUrl } from "./openExternal.js";
+import { readRainSoonEnabled } from "@/lib/rainAlert";
 import {
   ANDROID_CHANNEL_ID,
   LOCAL_SENT_KEY,
   PUSH_REGISTRATION_KEY,
+  RAIN_CHANNEL_ID,
   coarseCell,
   localWarningNotification,
   needsRegistration,
@@ -80,6 +82,21 @@ async function ensureChannel() {
     await LocalNotifications.createChannel(channel);
   } catch {
     /* same channel id; ignore */
+  }
+  try {
+    // Remote "Rain starting soon" pushes name this channel; keep it a notch below severe warnings.
+    await PushNotifications.createChannel({
+      id: RAIN_CHANNEL_ID,
+      name: "Rain starting soon",
+      description: "A heads-up when rain or snow is about to start at your location",
+      importance: 4,
+      visibility: 1,
+      vibration: true,
+      lights: true,
+      lightColor: "#38BDF8",
+    });
+  } catch {
+    /* older Android or plugin missing */
   }
   channelReady = true;
 }
@@ -220,16 +237,17 @@ export async function syncPushRegistration(location) {
   const token = await getDeviceToken();
   if (!token) return { ok: false, reason: "no-token" };
   const previous = readJson(PUSH_REGISTRATION_KEY);
-  if (!needsRegistration(previous, { token, cell })) return { ok: Boolean(previous?.ok), reason: "fresh" };
+  const rainSoon = readRainSoonEnabled(storage());
+  if (!needsRegistration(previous, { token, cell, rainSoon })) return { ok: Boolean(previous?.ok), reason: "fresh" };
   const platform = Capacitor.getPlatform() === "ios" ? "ios" : "android";
   try {
     const response = await fetch("/api/push/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ platform, token, lat: cell.lat, lon: cell.lon, sandbox: import.meta.env?.VITE_APNS_SANDBOX === "1" }),
+      body: JSON.stringify({ platform, token, lat: cell.lat, lon: cell.lon, rainSoon, sandbox: import.meta.env?.VITE_APNS_SANDBOX === "1" }),
     });
     const ok = response.ok;
-    writeJson(PUSH_REGISTRATION_KEY, { token, cell, at: Date.now(), ok });
+    writeJson(PUSH_REGISTRATION_KEY, { token, cell, at: Date.now(), ok, rainSoon });
     return { ok, reason: ok ? "registered" : `http-${response.status}` };
   } catch {
     return { ok: false, reason: "network" };

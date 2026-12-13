@@ -153,11 +153,50 @@ function datasetsForRequest(available, requested, country) {
   return base.length ? base : ["currentWeather"];
 }
 
-async function requestWeather(fetchImpl, token, latitude, longitude, datasets, country) {
+
+/** Return a valid IANA timezone name, or "" when the value is missing or invalid. */
+export function normalizeTimeZone(value) {
+  if (typeof value !== "string") return "";
+  const zone = value.trim();
+  if (!zone || zone.length > 64 || !/^[A-Za-z0-9_+\/-]+$/.test(zone)) return "";
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: zone });
+    return zone;
+  } catch {
+    return "";
+  }
+}
+
+/** Best-effort IANA timezone for a location from Open-Meteo (timezone=auto). */
+export async function resolveLocationTimeZone(lat, lon, fetchImpl = fetch) {
+  const latitude = Number(lat);
+  const longitude = Number(lon);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return "";
+
+  try {
+    const url = new URL("https://api.open-meteo.com/v1/forecast");
+    url.searchParams.set("latitude", String(latitude));
+    url.searchParams.set("longitude", String(longitude));
+    url.searchParams.set("timezone", "auto");
+    url.searchParams.set("forecast_days", "1");
+    const response = await fetchImpl(url, { signal: AbortSignal.timeout(4000) });
+    if (response?.ok) {
+      const body = await response.json();
+      return normalizeTimeZone(body?.timezone);
+    }
+  } catch {
+    /* fall back to the caller's timezone */
+  }
+  return "";
+}
+
+async function requestWeather(fetchImpl, token, latitude, longitude, datasets, country, timezone) {
   const url = new URL(`${WEATHERKIT_BASE}/en/${latitude}/${longitude}`);
   url.searchParams.set("dataSets", datasets.join(","));
   url.searchParams.set("units", "us");
-  url.searchParams.set("timezone", "auto");
+  // Apple rolls daily forecasts up in this timezone. "auto" is not an IANA
+  // name, so keep it only when nothing better is known.
+  url.searchParams.set("timezone", timezone || "auto");
   if (country) url.searchParams.set("country", country);
 
   const response = await fetchImpl(url.toString(), {
@@ -190,15 +229,20 @@ export async function fetchWeatherKit(env, lat, lon, dataSets = DEFAULT_DATASETS
   const fetchImpl = options.fetchImpl || fetch;
   const token = options.token || (await createWeatherKitToken(env));
   const requested = options.dataSets || DEFAULT_DATASETS;
-  const country = await resolveCountryCode(latitude, longitude, options.country, fetchImpl);
+  const [country, locationTimeZone] = await Promise.all([
+    resolveCountryCode(latitude, longitude, options.country, fetchImpl),
+    resolveLocationTimeZone(latitude, longitude, fetchImpl),
+  ]);
+  // Prefer the location's own timezone; the caller's timezone is a fallback.
+  const timezone = locationTimeZone || normalizeTimeZone(options.timezone) || "auto";
   const available = await readAvailability(fetchImpl, token, latitude, longitude, country);
   const datasets = datasetsForRequest(available, requested, country);
   try {
-    return await requestWeather(fetchImpl, token, latitude, longitude, datasets, country);
+    return await requestWeather(fetchImpl, token, latitude, longitude, datasets, country, timezone);
   } catch (error) {
     if (!datasets.includes("weatherAlerts") || !/\b400\b/.test(String(error?.message || ""))) throw error;
     const retry = datasets.filter((name) => name !== "weatherAlerts");
     if (!retry.length) throw error;
-    return requestWeather(fetchImpl, token, latitude, longitude, retry, country);
+    return requestWeather(fetchImpl, token, latitude, longitude, retry, country, timezone);
   }
 }
