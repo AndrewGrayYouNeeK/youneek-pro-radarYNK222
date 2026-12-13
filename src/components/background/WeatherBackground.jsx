@@ -47,6 +47,10 @@ function Rain({ drops }) {
             opacity: 0.25 + d.opacity * 0.35,
             animationDuration: 0.75 + d.duration * 0.5 + "s",
             animationDelay: d.delay + "s",
+            // Used only when prefers-reduced-motion stops the fall, so the
+            // frozen drops stay spread down the screen instead of piling up
+            // along the top edge.
+            "--ynk-static-top": (seeded(d.id, 6) * 100).toFixed(2) + "%",
           }}
         />
       ))}
@@ -71,6 +75,7 @@ function Snow({ flakes }) {
               "--ynk-flake-drift": 30 * f.drift + "px",
               animationDuration: 9 + f.duration * 8 + "s",
               animationDelay: d6(f.delay) + "s",
+              "--ynk-static-top": (seeded(f.id, 12) * 100).toFixed(2) + "%",
             }}
           />
         );
