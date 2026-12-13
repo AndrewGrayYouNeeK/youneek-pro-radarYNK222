@@ -8,6 +8,7 @@ export const REREGISTER_MS = 6 * 60 * 60 * 1000;
 export const REGISTRATION_STALE_MS = 30 * 24 * 60 * 60 * 1000;
 export const NOTIFY_PROMPT_SNOOZE_MS = 3 * 24 * 60 * 60 * 1000;
 export const ANDROID_CHANNEL_ID = "severe-alerts";
+export const RAIN_CHANNEL_ID = "rain-soon";
 
 export const NOTIFICATIONS_OFF_TEXT =
   "Notifications are off. Turn them on to get Tornado, Severe Thunderstorm, and Flash Flood Warnings for your area, even when the app is closed.";
@@ -35,12 +36,14 @@ export function parseRegistration(raw) {
   }
 }
 
-/** Register again when the token or ~11 km cell changed, or every 6 hours to refresh the server TTL and zones. */
-export function needsRegistration(previous, { token, cell, now = Date.now() } = {}) {
+/** Register again when the token, ~11 km cell, or rain-soon preference changed, or every 6 hours to refresh the server TTL and zones. */
+export function needsRegistration(previous, { token, cell, rainSoon, now = Date.now() } = {}) {
   if (!token || !cell) return false;
   if (!previous) return true;
   if (previous.token !== token) return true;
   if (!sameCell(previous.cell, cell)) return true;
+  // The "Rain starting soon" preference was toggled since the last registration.
+  if (rainSoon !== undefined && Boolean(previous.rainSoon) !== Boolean(rainSoon)) return true;
   return !(now - Number(previous.at || 0) < REREGISTER_MS);
 }
 

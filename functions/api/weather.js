@@ -18,6 +18,7 @@ export async function onRequestGet(context) {
   const lon = url.searchParams.get("lon");
   const dataSets = url.searchParams.get("dataSets");
   const country = url.searchParams.get("country");
+  const timezone = url.searchParams.get("timezone");
 
   if (!lat || !lon) {
     return Response.json({ error: "lat and lon are required" }, { status: 400 });
@@ -27,6 +28,7 @@ export async function onRequestGet(context) {
     const data = await fetchWeatherKit(env, lat, lon, {
       dataSets: dataSets || undefined,
       country: country || undefined,
+      timezone: timezone || undefined,
     });
     return Response.json(data, {
       headers: {

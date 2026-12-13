@@ -1,5 +1,5 @@
 import { formatConditionCode } from "./conditions.js";
-import { forecastDayKey, filterUpcomingDays, localDayKey } from "./days.js";
+import { filterUpcomingDays, filterUpcomingHours, todayIndex } from "./days.js";
 import { convertTemperature, convertWindSpeed, isUsCustomary, weatherKitUnitsFrom } from "./weatherkit-units.js";
 
 const CONDITION_TO_WMO = {
@@ -143,11 +143,10 @@ function adaptDayPart(part, scale) {
   };
 }
 
-export function adaptWeatherKitCurrent(data) {
+export function adaptWeatherKitCurrent(data, options = {}) {
   const current = data?.currentWeather;
   const days = data?.forecastDaily?.days || [];
-  const todayKey = localDayKey();
-  const today = days.find((day) => forecastDayKey(day.forecastStart) >= todayKey) || days[0];
+  const today = days[todayIndex(days, (day) => day?.forecastStart, options.now, options.timeZone)];
   const scale = measurement(weatherKitUnitsFrom(data));
   const humidity = current?.humidity;
   const humidityPct = humidity == null ? 0 : humidity <= 1 ? humidity * 100 : humidity;
@@ -183,11 +182,19 @@ export function adaptWeatherKitCurrent(data) {
   };
 }
 
-export function adaptWeatherKitHourly(data) {
-  const hours = data?.forecastHourly?.hours || [];
+export function adaptWeatherKitHourly(data, options = {}) {
+  const allHours = data?.forecastHourly?.hours || [];
   const scale = measurement(weatherKitUnitsFrom(data));
+  // WeatherKit's hourly list can begin hours before now (it starts at 00:00 in
+  // an earlier timezone day), so start at the current hour.
+  const hours = filterUpcomingHours(
+    allHours.map((hour) => ({ ...hour, time: hour.forecastStart })),
+    options.now,
+    options.timeZone,
+    48
+  );
 
-  return hours.slice(0, 48).map((hour) => ({
+  return hours.map((hour) => ({
     time: hour.forecastStart,
     temperature: Math.round(scale.temp(hour.temperature) ?? 0),
     pop: popPercent(hour.precipitationChance),
@@ -197,7 +204,7 @@ export function adaptWeatherKitHourly(data) {
   }));
 }
 
-export function adaptWeatherKitDaily(data) {
+export function adaptWeatherKitDaily(data, options = {}) {
   const days = data?.forecastDaily?.days || [];
   const scale = measurement(weatherKitUnitsFrom(data));
 
@@ -210,7 +217,7 @@ export function adaptWeatherKitDaily(data) {
     weather_code: conditionToWmo(day.conditionCode),
     precipType: labelFromCode(day.precipitationType, PRECIP_TYPES),
     snowfallIn: scale.inches(day.snowfallAmount),
-  }))).slice(0, 10);
+  })), options.now, options.timeZone).slice(0, 10);
 }
 
 export function adaptWeatherKitNextHour(data) {
@@ -240,9 +247,10 @@ export function adaptWeatherKitAlerts(data) {
   }));
 }
 
-export function adaptWeatherKitDetails(data) {
+export function adaptWeatherKitDetails(data, options = {}) {
   const current = data?.currentWeather || {};
-  const today = data?.forecastDaily?.days?.[0] || {};
+  const detailDays = data?.forecastDaily?.days || [];
+  const today = detailDays[todayIndex(detailDays, (day) => day?.forecastStart, options.now, options.timeZone)] || {};
   const scale = measurement(weatherKitUnitsFrom(data));
   return {
     attributionUrl: attributionUrl(data),

@@ -92,3 +92,22 @@ phone's county. The phone should get one notification per warning.
 
 Stored per phone: push token, NWS zone codes, location rounded to ~11 km. Nothing else, no account, 30-day TTL.
 Precise GPS never leaves the phone for this feature. See `/privacy` and `docs/APP_STORE.md` for the store answers.
+
+## "Rain starting in X min" (opt-in)
+
+A second, separate notification type, switched on per phone with **Settings → Notifications → Rain starting soon**
+(off by default; the OS permission prompt appears only when the user turns it on).
+
+- Detection is one pure module, `src/lib/rainAlert.js`, shared by the app and the Worker. It reads WeatherKit's
+  minute-by-minute `forecastNextHour`: dry for the first ~2 minutes, then measurable precipitation
+  (>= 0.1 mm/hr and >= 50% chance, two wet minutes in a row) starting in 1 to 60 minutes. Missing, empty, or stale
+  data never alerts. Labels: Rain, Light rain, Heavy rain, Snow, Light snow, Sleet, Wintry mix, Hail.
+- Cooldown: the same incoming band (predicted start within 25 min of the last one) is not repeated for 60 min, and no
+  second alert at the same place within 45 min. On the phone this lives in `localStorage` (`rainSoonState_v1`); on the Worker, in KV (`rain-state`).
+- **On the phone (app open):** `RainSoonNotifier` checks the WeatherKit next hour every 5 minutes and shows a local
+  notification ("Rain starting in 14 min"). If this phone is already covered by Worker push for rain, the local one is skipped.
+- **Worker push (app closed):** the second cron (`*/5 * * * *`, `functions/_lib/push/rain.js`) looks at devices that
+  registered with `rainSoon: true`, fetches `forecastNextHour` once per ~11 km cell, and sends through the same APNs/FCM
+  senders. It needs the WeatherKit secrets (see WEATHERKIT.md) **and** the push secrets above; without them it does nothing.
+  Optional vars: `RAIN_MAX_CELLS` (default 10) and `RAIN_MAX_SENDS` (default 20) keep a run inside the Workers Free subrequest limit.
+- Android shows these on a "Rain starting soon" channel (`rain-soon`), created by the app.

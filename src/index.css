@@ -708,9 +708,12 @@ body,
   .ynk-weather-bg .ynk-bg-lightning {
     animation: none !important;
   }
+  /* Static rain / snow: keep each particle where it would be mid-fall,
+     spread down the full screen. (setting top to auto put every absolutely
+     positioned drop at its static position, i.e. stuck at the top.) */
   .ynk-bg-drop,
   .ynk-bg-flake {
-    top: auto;
+    top: var(--ynk-static-top, 50%);
   }
   .ynk-bg-lightning {
     opacity: 0;

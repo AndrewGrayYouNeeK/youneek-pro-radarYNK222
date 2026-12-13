@@ -12,6 +12,7 @@ import { NavigationStackProvider } from "@/lib/NavigationStack";
 import { RadioProvider } from "@/lib/RadioContext";
 import OnboardingModal from "@/components/radar/OnboardingModal";
 import LiveAlerts from "@/components/notifications/LiveAlerts";
+import RainSoonNotifier from "@/components/notifications/RainSoonNotifier";
 import { shouldShowSafetyOnboarding } from "@/lib/safety/onboarding";
 import { PREMIUM_UNLOCKED, isPathFree } from "@/lib/premium";
 import PremiumLockedPage from "@/components/premium/PremiumLockedPage";
@@ -75,6 +76,7 @@ function AppShell() {
       <WeatherBackground />
       {showOnboarding && <OnboardingModal onDone={() => setShowOnboarding(false)} />}
       <LiveAlerts paused={showOnboarding} />
+      <RainSoonNotifier paused={showOnboarding} />
       <Suspense fallback={<DarkFallback />}>
         <WebGate />
       </Suspense>

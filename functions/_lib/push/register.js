@@ -34,8 +34,8 @@ export async function handlePushRegister(request, env = {}, { fetchImpl = fetch 
   const cell = coarseCell(body?.lat, body?.lon);
   if (!cell) return json({ ok: false, reason: "bad-location" }, 400);
   const zones = await zonesForCell(cell, fetchImpl);
-  await saveDevice(env.PUSH_KV, { platform, token, zones, cell, sandbox: body?.sandbox === true });
-  return json({ ok: true, zones, cell });
+  await saveDevice(env.PUSH_KV, { platform, token, zones, cell, sandbox: body?.sandbox === true, rainSoon: body?.rainSoon === true });
+  return json({ ok: true, zones, cell, rainSoon: body?.rainSoon === true });
 }
 
 export async function handlePushUnregister(request, env = {}) {

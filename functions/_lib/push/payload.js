@@ -53,3 +53,35 @@ export function buildFcmMessage(token, feature) {
     },
   };
 }
+
+export const RAIN_CHANNEL_ID = "rain-soon";
+
+// "Rain starting in X min" push. Not time-sensitive: it should never break through Focus like a warning.
+export function buildRainApnsPayload(n) {
+  return {
+    aps: {
+      alert: { title: n.title, body: n.body },
+      sound: "default",
+      "interruption-level": "active",
+      "thread-id": "rain-soon",
+    },
+    kind: "rain-soon",
+    route: "/Radar",
+  };
+}
+
+export function buildRainFcmMessage(token, n) {
+  return {
+    message: {
+      token,
+      notification: { title: n.title, body: n.body },
+      data: { kind: "rain-soon", route: "/Radar" },
+      android: {
+        priority: "HIGH",
+        // A rain heads-up is useless once the rain has arrived.
+        ttl: "900s",
+        notification: { channel_id: RAIN_CHANNEL_ID, tag: "rain-soon", default_sound: true },
+      },
+    },
+  };
+}
