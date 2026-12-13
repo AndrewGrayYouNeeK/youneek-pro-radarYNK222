@@ -102,11 +102,11 @@ export function isProductLocked(productId, premium = PREMIUM_UNLOCKED) {
 }
 
 /**
- * Layers that are meant to sit behind the future paid "chase pack" (rotation markers today; velocity,
- * storm tracks and couplet detection later). Every call site asks hasChasePack(), so the paid tier can
+ * Layers that are meant to sit behind the future paid "chase pack" (rotation markers and storm tracks today;
+ * velocity and couplet detection later). Every call site asks hasChasePack(), so the paid tier can
  * be added in one place. For now the native app treats the chase pack as unlocked and the web does not.
  */
-export const CHASE_PACK_LAYER_KEYS = ["rotation"];
+export const CHASE_PACK_LAYER_KEYS = ["rotation", "stormTracks"];
 
 export function isChasePackFeature(key) {
   return CHASE_PACK_LAYER_KEYS.includes(key);

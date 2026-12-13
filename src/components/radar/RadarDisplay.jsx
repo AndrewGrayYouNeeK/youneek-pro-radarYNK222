@@ -14,6 +14,7 @@ import LightningLayer from "./LightningLayer";
 import HurricaneLayer from "./HurricaneLayer";
 import StormCellLayer from "./StormCellLayer";
 import RotationLayer from "./RotationLayer";
+import StormTracksLayer from "./StormTracksLayer";
 import WindFieldLayer from "./WindFieldLayer";
 import WildfireLayer from "./WildfireLayer";
 import { rainViewerLeafletUrl } from "@/lib/weather/rainviewer";
@@ -187,6 +188,7 @@ export default function RadarDisplay({
   const [showHurricanes, setShowHurricanes] = useState(() => PREMIUM_UNLOCKED && loadRadarLayers().storms);
   const [showCells, setShowCells] = useState(() => PREMIUM_UNLOCKED && loadRadarLayers().cells);
   const [showRotation, setShowRotation] = useState(() => hasChasePack() && loadRadarLayers().rotation);
+  const [showStormTracks, setShowStormTracks] = useState(() => hasChasePack() && loadRadarLayers().stormTracks);
   const [showSatellite, setShowSatellite] = useState(() => loadRadarLayers().satellite);
   const [showGlobalRadar, setShowGlobalRadar] = useState(false);
   const [showFutureRadar, setShowFutureRadar] = useState(false);
@@ -298,6 +300,7 @@ export default function RadarDisplay({
       setShowHurricanes(Boolean(next.storms));
       setShowCells(Boolean(next.cells));
       setShowRotation(hasChasePack() && Boolean(next.rotation));
+      setShowStormTracks(hasChasePack() && Boolean(next.stormTracks));
       setShowFires(Boolean(next.fires));
       setShowTornado(Boolean(next.alertTornado));
       setShowThunderstorm(Boolean(next.alertSevere));
@@ -951,6 +954,7 @@ export default function RadarDisplay({
     if (key === "stormReports") flip(showLightning, setShowLightning, (next) => ({ lightning: next }));
     if (key === "cells") flip(showCells, setShowCells, (next) => ({ cells: next }));
     if (key === "rotation") flip(showRotation, setShowRotation, (next) => ({ rotation: next }));
+    if (key === "stormTracks") flip(showStormTracks, setShowStormTracks, (next) => ({ stormTracks: next }));
     if (key === "hurricanes") flip(showHurricanes, setShowHurricanes, (next) => ({ storms: next }));
     if (key === "fires") flip(showFires, setShowFires, (next) => ({ fires: next }));
     if (key === "perimeters") flip(showPerimeters, setShowPerimeters);
@@ -1045,6 +1049,7 @@ export default function RadarDisplay({
       <HurricaneLayer map={leafletMap.current} enabled={showHurricanes && isMapReady} />
       <StormCellLayer map={leafletMap.current} enabled={showCells && isMapReady} />
       <RotationLayer map={leafletMap.current} enabled={showRotation && isMapReady} />
+      <StormTracksLayer map={leafletMap.current} enabled={showStormTracks && isMapReady} />
       <WindFieldLayer map={leafletMap.current} enabled={showWindField && isMapReady} />
       <WildfireLayer map={leafletMap.current} enabled={showFires && isMapReady} />
       {variant === "clean" && (
@@ -1175,6 +1180,7 @@ export default function RadarDisplay({
                 stormReports: showLightning,
                 cells: showCells,
                 rotation: showRotation,
+                stormTracks: showStormTracks,
                 hurricanes: showHurricanes,
                 fires: showFires,
                 perimeters: showPerimeters,

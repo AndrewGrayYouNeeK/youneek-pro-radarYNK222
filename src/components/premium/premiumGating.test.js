@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { DEFAULT_RADAR_LAYERS } from "../../lib/radarLayers.js";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -64,7 +65,7 @@ test("web layer sheet shows only radar and warnings unlocked", () => {
   for (const label of [
     "Future", "Single NEXRAD sites", "Visible", "Infrared", "Water vapor", "Temperature", "Wind", "Precip",
     "Storm reports", "Storm cells", "Hurricanes", "Fire detects", "Fire perimeters", "Snow", "Air quality",
-    "Earthquakes", "Fronts", "Rotation", "SPC Day 1", "SPC Day 2", "SPC Day 3", "Mesoscale", "Winter", "Heat", "Wind alert", "Fire weather",
+    "Earthquakes", "Fronts", "Rotation", "Storm tracks", "SPC Day 1", "SPC Day 2", "SPC Day 3", "Mesoscale", "Winter", "Heat", "Wind alert", "Fire weather",
   ]) {
     assert.ok(lockedLabels.includes(label), label);
   }
@@ -82,6 +83,7 @@ test("native layer sheet shows every layer unlocked", () => {
   assert.equal(html.includes("data-premium-note"), false);
   assert.match(html, /Velocity|velocity/);
   assert.match(html, />Rotation</);
+  assert.match(html, />Storm tracks</);
 });
 
 test("PremiumOnly hides premium on web and shows it in the app", () => {
@@ -111,6 +113,17 @@ test("radar, app shell, and pages gate premium UI with PREMIUM_UNLOCKED only", (
   assert.match(app, /<Navigate to="\/Radar" replace \/>/);
   assert.match(app, /<WebGate \/>/);
   assert.match(read("src/lib/premium.js"), /isNativePlatform\(\)/);
+});
+
+test("storm tracks are wired through the chase pack helper and leave the other layers alone", () => {
+  const radar = read("src/components/radar/RadarDisplay.jsx");
+  assert.match(radar, /useState\(\(\) => hasChasePack\(\) && loadRadarLayers\(\)\.stormTracks\)/);
+  assert.match(radar, /setShowStormTracks\(hasChasePack\(\) && Boolean\(next\.stormTracks\)\)/);
+  assert.match(radar, /<StormTracksLayer map=\{leafletMap\.current\} enabled=\{showStormTracks && isMapReady\} \/>/);
+  assert.match(radar, /<RotationLayer map=\{leafletMap\.current\} enabled=\{showRotation && isMapReady\} \/>/);
+  assert.match(radar, /if \(isLayerLocked\(key\)\) return;/);
+  assert.match(read("src/components/radar/LayerSheet.jsx"), /locked=\{locked\("stormTracks"\)\}/);
+  assert.equal(DEFAULT_RADAR_LAYERS.stormTracks, false, "off by default");
 });
 
 test("web Now page shows current conditions free and locks premium sub-sections", () => {
