@@ -8,6 +8,7 @@ import {
   isChasePackFeature,
   isFreeFloodFeature,
   isLayerLocked,
+  isOwnersEditionBuild,
   isPathFree,
   isPremiumUnlocked,
   isProductLocked,
@@ -74,4 +75,25 @@ test("web flood outlines are warnings only", () => {
   assert.equal(isFreeFloodFeature(f("Flood Watch")), false);
   assert.equal(isFreeFloodFeature(f("Flash Flood Watch")), false);
   assert.equal(isFreeFloodFeature(f("Flood Advisory")), false);
+});
+
+test("Owner's Edition build flag unlocks premium on the web; default builds are unchanged", () => {
+  assert.equal(isOwnersEditionBuild("true"), true);
+  for (const flag of [undefined, "", "false", "TRUE", "1", true]) assert.equal(isOwnersEditionBuild(flag), false, String(flag));
+  // Owner's Edition: unlocked on web and native
+  assert.equal(isPremiumUnlocked(false, true), true);
+  assert.equal(isPremiumUnlocked(true, true), true);
+  // Default: same as before, native only
+  assert.equal(isPremiumUnlocked(false, false), false);
+  assert.equal(isPremiumUnlocked(true, false), true);
+  // node tests are not an Owner's Edition build
+  assert.equal(PREMIUM_UNLOCKED, false);
+  // everything that reads PREMIUM_UNLOCKED follows it, including the chase pack (rotation markers)
+  const owners = isPremiumUnlocked(false, true);
+  assert.equal(hasChasePack(owners), true);
+  assert.equal(isLayerLocked("rotation", owners), false);
+  assert.equal(isLayerLocked("velocity", owners), false);
+  assert.equal(isProductLocked("velocity", owners), false);
+  assert.equal(radarProductFor("velocity", owners), "velocity");
+  for (const path of ["/Hourly", "/Daily", "/Radio", "/Contacts"]) assert.equal(isPathFree(path, owners), true, path);
 });
