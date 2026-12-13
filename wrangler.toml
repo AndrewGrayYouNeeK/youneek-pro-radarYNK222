@@ -21,4 +21,5 @@ binding = "PUSH_KV"
 id = "5901c188276b442ea0ac7b41194fcec0"
 
 [triggers]
-crons = ["*/2 * * * *"]
+# Every 2 min: severe warning pushes. Every 5 min: opt-in "Rain starting in X min" pushes (functions/_lib/push/rain.js).
+crons = ["*/2 * * * *", "*/5 * * * *"]

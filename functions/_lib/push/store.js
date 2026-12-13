@@ -23,7 +23,7 @@ export function validToken(platform, token) {
   return false;
 }
 
-export async function saveDevice(kv, { platform, token, zones = [], cell = null, sandbox = false }) {
+export async function saveDevice(kv, { platform, token, zones = [], cell = null, sandbox = false, rainSoon = false }) {
   const key = DEVICE_PREFIX + (await hashToken(token));
   const metadata = {
     p: platform,
@@ -31,6 +31,8 @@ export async function saveDevice(kv, { platform, token, zones = [], cell = null,
     z: [...new Set(zones)].slice(0, 6),
     c: cell ? [cell.lat, cell.lon] : null,
     s: sandbox ? 1 : 0,
+    // 1 when the user switched on "Rain starting soon". Absent for older registrations.
+    ...(rainSoon ? { r: 1 } : {}),
   };
   await kv.put(key, "1", { expirationTtl: DEVICE_TTL_SECONDS, metadata });
   return key;
@@ -55,6 +57,7 @@ export async function listDevices(kv) {
         zones: Array.isArray(m.z) ? m.z : [],
         cell: Array.isArray(m.c) ? { lat: m.c[0], lon: m.c[1] } : null,
         sandbox: m.s === 1,
+        rainSoon: m.r === 1,
       });
     }
     cursor = page.list_complete ? undefined : page.cursor;

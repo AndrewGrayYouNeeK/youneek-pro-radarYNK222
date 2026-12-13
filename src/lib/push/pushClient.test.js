@@ -81,3 +81,14 @@ test("native config: Android asks POST_NOTIFICATIONS and drops exact alarms; iOS
   const gradle = readFileSync(new URL("../../../android/app/build.gradle", import.meta.url), "utf8");
   assert.match(gradle, /file\('google-services\.json'\)/);
 });
+
+test("re-registers when the Rain starting soon preference is toggled", () => {
+  const cell = { lat: 35.2, lon: -97.4 };
+  const previous = { token: "t", cell, at: NOW, ok: true, rainSoon: false };
+  assert.equal(needsRegistration(previous, { token: "t", cell, rainSoon: false, now: NOW + 1000 }), false);
+  assert.equal(needsRegistration(previous, { token: "t", cell, rainSoon: true, now: NOW + 1000 }), true);
+  assert.equal(needsRegistration({ ...previous, rainSoon: true }, { token: "t", cell, rainSoon: false, now: NOW + 1000 }), true);
+  // Older registrations have no rainSoon field and callers that omit it are unaffected.
+  assert.equal(needsRegistration({ token: "t", cell, at: NOW, ok: true }, { token: "t", cell, now: NOW + 1000 }), false);
+  assert.equal(needsRegistration({ token: "t", cell, at: NOW, ok: true }, { token: "t", cell, rainSoon: false, now: NOW + 1000 }), false);
+});
