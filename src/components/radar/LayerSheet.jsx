@@ -1,5 +1,6 @@
 import { Lock } from "lucide-react";
-import { GET_APP_URL, PREMIUM_LABEL, isLayerLocked, isProductLocked } from "@/lib/premium";
+import { GET_APP_URL, PREMIUM_LABEL, hasChasePack, isProductLocked, lockKindFor } from "@/lib/premium";
+import { openChasePackPaywall } from "@/lib/chasePackBilling";
 import { getRadarProduct } from "./radarProducts";
 
 const VELOCITY_SCALE = [
@@ -44,6 +45,22 @@ function Section({ title, children }) {
 }
 
 function Chip({ label, active, onClick, locked = false }) {
+  if (locked === "chase-pack") {
+    // Native app without the Chase Pack subscription: open the Chase Pack sheet.
+    return (
+      <button
+        type="button"
+        onClick={() => openChasePackPaywall(label)}
+        data-locked="chase-pack"
+        title="Chase Pack"
+        aria-label={`${label}: Chase Pack`}
+        className="flex items-center justify-between gap-1 rounded-lg border border-emerald-400/25 bg-white/5 px-2 py-1.5 text-left text-[12px] font-semibold text-slate-300"
+      >
+        {label}
+        <Lock className="h-3 w-3 text-emerald-300" aria-hidden="true" />
+      </button>
+    );
+  }
   if (locked) {
     return (
       <a
@@ -101,8 +118,11 @@ export default function LayerSheet({
   onToggle,
   productCaption,
   premium = true,
+  chasePack = hasChasePack(),
 }) {
-  const locked = (key) => isLayerLocked(key, premium);
+  // false (open), "premium" (web preview) or "chase-pack" (native app without the subscription)
+  const locked = (key) => lockKindFor(key, premium, chasePack) || false;
+  const productLock = (id) => (isProductLocked(id, premium, chasePack) ? (premium ? "chase-pack" : "premium") : false);
   const product = getRadarProduct(productId);
   const velocity = productId === "velocity" || productId === "stormRelative";
   const surfaceColors = SURFACE_SCALE[surfaceField];
@@ -129,7 +149,7 @@ export default function LayerSheet({
               key={id}
               label={getRadarProduct(id).label}
               active={radarOn && productId === id}
-              locked={isProductLocked(id, premium)}
+              locked={productLock(id)}
               onClick={() => onProductChange(id)}
             />
           ))}

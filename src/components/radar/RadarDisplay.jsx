@@ -40,7 +40,9 @@ import { RADAR_LAYERS_EVENT, loadRadarLayers, saveRadarLayers } from "@/lib/rada
 import LocationSearch from "@/components/location/LocationSearch";
 import RadarAlertSheet from "./RadarAlertSheet";
 import PremiumPill from "@/components/premium/PremiumPill";
-import { PREMIUM_UNLOCKED, hasChasePack, isFreeFloodFeature, isLayerLocked, radarProductFor } from "@/lib/premium";
+import { PREMIUM_UNLOCKED, hasChasePack, isChasePackFeature, isFreeFloodFeature, isLayerLocked, isProductLocked, radarProductFor } from "@/lib/premium";
+import { openChasePackPaywall } from "@/lib/chasePackBilling";
+import useChasePack from "@/hooks/useChasePack";
 import SafetyTextActions from "@/components/safety/SafetyTextActions";
 import LocationOffPrompt from "@/components/location/LocationOffPrompt";
 import NotificationsOffPrompt from "@/components/notifications/NotificationsOffPrompt";
@@ -186,7 +188,12 @@ export default function RadarDisplay({
   const [showLightning, setShowLightning] = useState(() => PREMIUM_UNLOCKED && loadRadarLayers().lightning);
   const [showHurricanes, setShowHurricanes] = useState(() => PREMIUM_UNLOCKED && loadRadarLayers().storms);
   const [showCells, setShowCells] = useState(() => PREMIUM_UNLOCKED && loadRadarLayers().cells);
-  const [showRotation, setShowRotation] = useState(() => hasChasePack() && loadRadarLayers().rotation);
+  // Re-render when the Chase Pack entitlement changes (subscribe, restore, expiry on resume).
+  useChasePack();
+  const chasePack = hasChasePack();
+  // The saved rotation preference is kept; it only draws while the Chase Pack is unlocked.
+  const [showRotation, setShowRotation] = useState(() => Boolean(loadRadarLayers().rotation));
+  const rotationOn = chasePack && showRotation;
   const [showSatellite, setShowSatellite] = useState(() => loadRadarLayers().satellite);
   const [showGlobalRadar, setShowGlobalRadar] = useState(false);
   const [showFutureRadar, setShowFutureRadar] = useState(false);
@@ -297,7 +304,7 @@ export default function RadarDisplay({
       setShowLightning(Boolean(next.lightning));
       setShowHurricanes(Boolean(next.storms));
       setShowCells(Boolean(next.cells));
-      setShowRotation(hasChasePack() && Boolean(next.rotation));
+      setShowRotation(Boolean(next.rotation));
       setShowFires(Boolean(next.fires));
       setShowTornado(Boolean(next.alertTornado));
       setShowThunderstorm(Boolean(next.alertSevere));
@@ -940,7 +947,10 @@ export default function RadarDisplay({
     ? ridgeProductLabel(NATIONAL_MOSAIC_ID, radarProduct)
     : ridgeProductLabel(radarSite, radarProduct);
   const toggleSheet = (key) => {
-    if (isLayerLocked(key)) return;
+    if (isLayerLocked(key)) {
+      if (PREMIUM_UNLOCKED && isChasePackFeature(key)) openChasePackPaywall(key);
+      return;
+    }
     const flip = (current, setter, saved) => {
       const next = !current;
       setter(next);
@@ -950,7 +960,7 @@ export default function RadarDisplay({
     if (key === "precip") flip(showPrecip, setShowPrecip, (next) => ({ precip: next }));
     if (key === "stormReports") flip(showLightning, setShowLightning, (next) => ({ lightning: next }));
     if (key === "cells") flip(showCells, setShowCells, (next) => ({ cells: next }));
-    if (key === "rotation") flip(showRotation, setShowRotation, (next) => ({ rotation: next }));
+    if (key === "rotation") flip(rotationOn, setShowRotation, (next) => ({ rotation: next }));
     if (key === "hurricanes") flip(showHurricanes, setShowHurricanes, (next) => ({ storms: next }));
     if (key === "fires") flip(showFires, setShowFires, (next) => ({ fires: next }));
     if (key === "perimeters") flip(showPerimeters, setShowPerimeters);
@@ -1015,7 +1025,13 @@ export default function RadarDisplay({
         }}
         onShowFiresChange={setShowFires}
         productId={radarProduct}
-        onProductChange={(id) => onSettingsChange?.({ ...settings, product: id })}
+        onProductChange={(id) => {
+          if (PREMIUM_UNLOCKED && isProductLocked(id)) {
+            openChasePackPaywall(id);
+            return;
+          }
+          onSettingsChange?.({ ...settings, product: id });
+        }}
         onAlertToggleChange={handleAlertToggleChange}
         dockIds={dockIds}
         onTogglePin={togglePin}
@@ -1044,7 +1060,7 @@ export default function RadarDisplay({
       <LightningLayer map={leafletMap.current} enabled={showLightning && isMapReady} />
       <HurricaneLayer map={leafletMap.current} enabled={showHurricanes && isMapReady} />
       <StormCellLayer map={leafletMap.current} enabled={showCells && isMapReady} />
-      <RotationLayer map={leafletMap.current} enabled={showRotation && isMapReady} />
+      <RotationLayer map={leafletMap.current} enabled={rotationOn && isMapReady} />
       <WindFieldLayer map={leafletMap.current} enabled={showWindField && isMapReady} />
       <WildfireLayer map={leafletMap.current} enabled={showFires && isMapReady} />
       {variant === "clean" && (
@@ -1149,6 +1165,7 @@ export default function RadarDisplay({
               }}
               futureOn={showFutureRadar}
               premium={PREMIUM_UNLOCKED}
+              chasePack={chasePack}
               onFutureChange={(next) => {
                 if (isLayerLocked("future")) return;
                 setShowFutureRadar(next);
@@ -1174,7 +1191,7 @@ export default function RadarDisplay({
                 precip: showPrecip,
                 stormReports: showLightning,
                 cells: showCells,
-                rotation: showRotation,
+                rotation: rotationOn,
                 hurricanes: showHurricanes,
                 fires: showFires,
                 perimeters: showPerimeters,
