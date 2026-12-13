@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import App from "@/App.jsx";
 import AppErrorBoundary from "@/components/AppErrorBoundary.jsx";
 import { bootNativeShell } from "@/lib/native/boot";
+import { initChasePackBilling } from "@/lib/chasePackBilling";
 import { installLocationGate } from "@/lib/location/locationGate";
 import { shouldShowSafetyOnboarding } from "@/lib/safety/onboarding";
 import "@/index.css";
@@ -21,6 +22,13 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 const root = document.getElementById("root");
 
 bootNativeShell().finally(() => {
+  // Chase Pack: applies the cached entitlement now (after Preferences are bridged), then re-verifies
+  // with StoreKit / Play Billing in the background. No-op on the web.
+  try {
+    initChasePackBilling();
+  } catch {
+    /* never block startup */
+  }
   // First launch: safety contacts come first; the location prompt waits until after that screen.
   try {
     const firstLaunch = shouldShowSafetyOnboarding(window.localStorage) && window.location.pathname !== "/app";

@@ -11,6 +11,7 @@ import SafetyTextCard from "@/components/safety/SafetyTextCard";
 import PremiumOnly from "@/components/premium/PremiumOnly";
 import PremiumPill from "@/components/premium/PremiumPill";
 import MoreFromYouneekRow from "@/components/settings/MoreFromYouneekRow";
+import ChasePackSettingsSection from "@/components/settings/ChasePackSettingsSection";
 import { Switch } from "@/components/ui/switch";
 import { ChevronRight, Radio, Bell, Shield, Info, Trash2, AlertTriangle, Gauge, Zap, CloudSun } from "lucide-react";
 import { getPref, setPref } from "@/lib/prefs";
@@ -136,6 +137,7 @@ export default function Settings() {
             <SafetyReminderCard />
             <SafetyContactsLink />
           </PremiumOnly>
+          <ChasePackSettingsSection />
           <Section title="Notifications">
             <SettingRow
               icon={Bell}
@@ -324,8 +326,8 @@ export default function Settings() {
                   Included with the app: live NEXRAD, global + future radar, 3D radar globe, lightning
                   proximity, tropical cyclones, wildfires, satellite, NOAA Weather Radio, Emergency and
                   I’m Safe / I Need Help texts, 168-hour / 16-day forecasts, minute precipitation, AQI, pollen, UV,
-                  SPC storm risk, hurricane and fire centers, and unit conversion. Every WeatherBug-class
-                  premium layer ships unlocked.
+                  SPC storm risk, hurricane and fire centers, and unit conversion. Base and storm-relative
+                  velocity, rotation markers, and storm tracks are in the optional Chase Pack subscription.
                 </p>
                 <p className="text-slate-500">
                   Data sources: Iowa Mesonet · RainViewer · NHC · api.weather.gov · Apple WeatherKit · Open-Meteo
