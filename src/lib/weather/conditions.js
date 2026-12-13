@@ -1,3 +1,4 @@
+import { forecastDayKey } from "./days.js";
 import {
   Cloud,
   CloudDrizzle,
@@ -59,5 +60,13 @@ export function formatHourTime(iso) {
 
 export function formatDayLabel(iso) {
   if (!iso) return "—";
+  // Daily rows are calendar days, not instants: Open-Meteo gives "YYYY-MM-DD"
+  // and WeatherKit gives that day at 00:00:00Z. Both parse as UTC midnight, which
+  // toLocaleDateString would show as the previous evening west of UTC.
+  const key = forecastDayKey(iso);
+  if (key && (/^\d{4}-\d{2}-\d{2}$/.test(String(iso).trim()) || /T00:00(?::00(?:\.0+)?)?(?:Z|\+00:?00)$/i.test(String(iso).trim()))) {
+    const [year, month, day] = key.split("-").map(Number);
+    return new Date(Date.UTC(year, month - 1, day, 12)).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+  }
   return new Date(iso).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
 }
