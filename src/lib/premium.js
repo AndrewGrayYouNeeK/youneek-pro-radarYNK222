@@ -14,8 +14,18 @@ export const PREMIUM_LABEL = "Premium in the app";
 /** Decided once at load. Capacitor sets the native bridge before the bundle runs. */
 export const PREMIUM_UNLOCKED = isPremiumUnlocked();
 
-export function isPremiumUnlocked(native = isNativePlatform()) {
-  return native === true;
+/**
+ * Owner's Edition: a separate, unlisted web deployment for the owner to test every unlocked feature in a
+ * browser. Built with VITE_OWNERS_EDITION=true. Any other value (the default) leaves web/native gating unchanged.
+ */
+export function isOwnersEditionBuild(flag = import.meta.env?.VITE_OWNERS_EDITION) {
+  return flag === "true";
+}
+
+export const OWNERS_EDITION = isOwnersEditionBuild();
+
+export function isPremiumUnlocked(native = isNativePlatform(), ownersEdition = isOwnersEditionBuild()) {
+  return native === true || ownersEdition === true;
 }
 
 /** Radar products only in the app (velocity shows rotation / tornado hooks). */
