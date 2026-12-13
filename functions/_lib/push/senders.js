@@ -1,5 +1,5 @@
 import { SignJWT, importPKCS8 } from "jose";
-import { buildApnsPayload, buildFcmMessage } from "./payload.js";
+import { buildApnsPayload, buildFcmMessage, buildRainApnsPayload, buildRainFcmMessage } from "./payload.js";
 
 // Secrets (wrangler secret put …). Any missing → that platform is skipped, nothing is sent.
 export const APNS_SECRETS = ["APNS_KEY_ID", "APNS_TEAM_ID", "APNS_PRIVATE_KEY", "APNS_BUNDLE_ID"];
@@ -70,7 +70,36 @@ export function resetSenderCaches() {
 }
 
 // Returns { ok, gone } — gone means the token is dead and should be removed.
-export async function sendToDevice(env, config, device, feature, { fetchImpl = fetch, now = Date.now() } = {}) {
+export function sendToDevice(env, config, device, feature, options = {}) {
+  return deliver(
+    env,
+    config,
+    device,
+    {
+      collapseId: String(feature?.properties?.id || "").slice(-64),
+      apns: buildApnsPayload(feature),
+      fcm: (token) => buildFcmMessage(token, feature),
+    },
+    options
+  );
+}
+
+/** "Rain starting in X min" to one device. notification = { title, body }. */
+export function sendRainSoonToDevice(env, config, device, notification, options = {}) {
+  return deliver(
+    env,
+    config,
+    device,
+    {
+      collapseId: "rain-soon",
+      apns: buildRainApnsPayload(notification),
+      fcm: (token) => buildRainFcmMessage(token, notification),
+    },
+    options
+  );
+}
+
+async function deliver(env, config, device, message, { fetchImpl = fetch, now = Date.now() } = {}) {
   try {
     if (device.platform === "ios") {
       if (!config.apns) return { ok: false, skipped: true };
@@ -83,10 +112,10 @@ export async function sendToDevice(env, config, device, feature, { fetchImpl = f
           "apns-topic": env.APNS_BUNDLE_ID.trim(),
           "apns-push-type": "alert",
           "apns-priority": "10",
-          "apns-collapse-id": String(feature?.properties?.id || "").slice(-64),
+          "apns-collapse-id": message.collapseId,
           "content-type": "application/json",
         },
-        body: JSON.stringify(buildApnsPayload(feature)),
+        body: JSON.stringify(message.apns),
       });
       if (response.ok) return { ok: true };
       let reason = "";
@@ -105,7 +134,7 @@ export async function sendToDevice(env, config, device, feature, { fetchImpl = f
         {
           method: "POST",
           headers: { authorization: `Bearer ${access}`, "content-type": "application/json" },
-          body: JSON.stringify(buildFcmMessage(device.token, feature)),
+          body: JSON.stringify(message.fcm(device.token)),
         }
       );
       if (response.ok) return { ok: true };

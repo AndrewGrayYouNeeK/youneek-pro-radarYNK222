@@ -15,6 +15,7 @@ import { finalizeAssetResponse } from "./serveAssets.js";
 import { applyCors } from "../functions/_lib/cors.js";
 import { handlePushRegister, handlePushUnregister } from "../functions/_lib/push/register.js";
 import { runPushCron } from "../functions/_lib/push/cron.js";
+import { RAIN_CRON, runRainSoonCron } from "../functions/_lib/push/rain.js";
 
 async function handle(request, env) {
     const { pathname } = new URL(request.url);
@@ -120,7 +121,16 @@ export default {
   },
 
   // Live warnings to phones (cron in wrangler.toml). No-ops until PUSH_KV and push secrets exist.
+  // The 5-minute cron is the opt-in "Rain starting in X min" push; it never touches warning pushes.
   async scheduled(controller, env, ctx) {
+    if (controller?.cron === RAIN_CRON) {
+      ctx.waitUntil(
+        runRainSoonCron(env, { log: (line) => console.log(line) }).catch((error) => {
+          console.log("rain-soon cron failed: " + (error?.message || error));
+        })
+      );
+      return;
+    }
     ctx.waitUntil(
       runPushCron(env, { log: (line) => console.log(line) }).catch((error) => {
         console.log(`push cron failed: ${error?.message || error}`);
