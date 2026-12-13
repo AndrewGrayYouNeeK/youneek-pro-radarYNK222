@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { bundleOpenMeteo, enrichWithWeatherKit, isMissingWeatherKit } from "@/lib/api/unifiedWeather";
+import { bundleOpenMeteo, enrichWithWeatherKit, isMissingWeatherKit, trimForecastWindow } from "@/lib/api/unifiedWeather";
 import { fetchWeatherKit } from "@/lib/api/weatherkit";
 import { fetchOpenMeteo } from "@/lib/weather/openmeteo";
 import useWeatherLocation from "@/hooks/useWeatherLocation";
@@ -66,12 +66,12 @@ export default function useUnifiedWeather() {
   });
 
   const data = useMemo(() => {
+    let bundle;
     if (openMeteoQuery.data && weatherKitQuery.data) {
-      return enrichWithWeatherKit(openMeteoQuery.data, weatherKitQuery.data);
-    }
-    if (openMeteoQuery.data) return openMeteoQuery.data;
-    if (weatherKitQuery.data) return enrichWithWeatherKit(null, weatherKitQuery.data);
-    return undefined;
+      bundle = enrichWithWeatherKit(openMeteoQuery.data, weatherKitQuery.data);
+    } else if (openMeteoQuery.data) bundle = openMeteoQuery.data;
+    else if (weatherKitQuery.data) bundle = enrichWithWeatherKit(null, weatherKitQuery.data);
+    return trimForecastWindow(bundle);
   }, [openMeteoQuery.data, weatherKitQuery.data]);
 
   return {
