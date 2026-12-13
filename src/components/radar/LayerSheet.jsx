@@ -16,6 +16,11 @@ const ROTATION_SCALE = [
   { label: "MESO (mesocyclone)", color: "#fbbf24" },
 ];
 
+const STORM_TRACKS_SCALE = [
+  { label: "Storm track (15 / 30 / 45 / 60 min)", color: "#4ade80" },
+  { label: "Cell origin", color: "#22d3ee" },
+];
+
 const REFLECTIVITY_SCALE = [
   { label: "65+ dBZ", color: "#d946ef" },
   { label: "55 dBZ", color: "#ef4444" },
@@ -159,6 +164,12 @@ export default function LayerSheet({
             locked={locked("rotation")}
             onClick={() => onToggle("rotation")}
           />
+          <Chip
+            label="Storm tracks"
+            active={Boolean(toggles.stormTracks)}
+            locked={locked("stormTracks")}
+            onClick={() => onToggle("stormTracks")}
+          />
         </div>
         <label className="mt-2 block">
           <span className="text-[10px] uppercase tracking-[0.14em] text-slate-500">NEXRAD site</span>
@@ -296,6 +307,7 @@ export default function LayerSheet({
             </div>
           )}
           {toggles.rotation && !locked("rotation") && ROTATION_SCALE.map((row) => <LegendRow key={row.label} {...row} />)}
+          {toggles.stormTracks && !locked("stormTracks") && STORM_TRACKS_SCALE.map((row) => <LegendRow key={row.label} {...row} />)}
           {satelliteMode === "visible" && <p className="text-[11px] text-slate-300">GOES visible, NASA GIBS</p>}
           {satelliteMode === "ir" && <p className="text-[11px] text-slate-300">Cloud-top infrared</p>}
           {satelliteMode === "vapor" && <p className="text-[11px] text-slate-300">Water vapor</p>}

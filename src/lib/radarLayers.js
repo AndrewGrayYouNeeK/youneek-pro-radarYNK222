@@ -13,6 +13,7 @@ export const DEFAULT_RADAR_LAYERS = {
   storms: true,
   cells: true,
   rotation: false,
+  stormTracks: false,
   fires: false,
   alertTornado: true,
   alertSevere: true,

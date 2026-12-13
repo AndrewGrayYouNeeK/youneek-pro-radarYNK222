@@ -128,6 +128,23 @@ test("chasePackStatus labels for Settings", () => {
   assert.equal(chasePackStatus({ ownersEdition: false, native: true, subscribed: false, paywall: false }), "included");
 });
 
+test("storm tracks go through the chase pack helper: app and Owner's Edition unlocked, public web locked", () => {
+  assert.equal(isChasePackFeature("stormTracks"), true);
+  assert.equal(CHASE_PACK_LAYER_KEYS.includes("stormTracks"), true);
+  assert.equal(CHASE_PACK_LAYER_KEYS.includes("rotation"), true, "rotation stays in the chase pack");
+  assert.equal(isChasePackFeature("storm"), false);
+  assert.equal(isLayerLocked("stormTracks", false), true);
+  assert.equal(isLayerLocked("stormTracks", true, true), false);
+  assert.equal(isLayerLocked("stormTracks", true, false), true, "native without the Chase Pack stays locked");
+  // Owner's Edition builds unlock through the same premium flag as the native app.
+  assert.equal(hasChasePack({ ownersEdition: true, native: false }), true);
+  assert.equal(isLayerLocked("stormTracks", isPremiumUnlocked(false, true), true), false);
+  assert.equal(isLayerLocked("stormTracks", isPremiumUnlocked(true, false), true), false);
+  assert.equal(isLayerLocked("stormTracks", isPremiumUnlocked(false, false)), true);
+  // Existing free layers are unaffected.
+  for (const key of ["radar", "tornado", "severe", "tornadoWatch", "severeWatch", "flood"]) assert.equal(isLayerLocked(key, false), false, key);
+});
+
 test("web pages: Now, Radar and Privacy are free; the app opens every page", () => {
   for (const path of ["/", "/Now", "/now", "/Radar", "/radar", "/Radar/", "/Privacy"]) assert.equal(isPathFree(path, false), true, path);
   for (const path of ["/Hourly", "/Daily", "/Forecast", "/More", "/Settings", "/Radio", "/Contacts", "/Lightning", "/Hurricanes", "/Briefing", "/Globe", "/Intercept", "/MapLayers"]) {
