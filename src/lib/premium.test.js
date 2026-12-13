@@ -8,7 +8,6 @@ import {
   FREE_LAYER_KEYS,
   GET_APP_URL,
   PREMIUM_LAYER_KEYS,
-  CHASE_PACK_LAYER_KEYS,
   PREMIUM_UNLOCKED,
   chasePackStatus,
   hasChasePack,
@@ -135,11 +134,12 @@ test("storm tracks go through the chase pack helper: app and Owner's Edition unl
   assert.equal(CHASE_PACK_LAYER_KEYS.includes("rotation"), true, "rotation stays in the chase pack");
   assert.equal(isChasePackFeature("storm"), false);
   assert.equal(isLayerLocked("stormTracks", false), true);
-  assert.equal(isLayerLocked("stormTracks", true), false);
+  assert.equal(isLayerLocked("stormTracks", true, true), false);
+  assert.equal(isLayerLocked("stormTracks", true, false), true, "native without the Chase Pack stays locked");
   // Owner's Edition builds unlock through the same premium flag as the native app.
-  assert.equal(hasChasePack(isPremiumUnlocked(false, true)), true);
-  assert.equal(isLayerLocked("stormTracks", isPremiumUnlocked(false, true)), false);
-  assert.equal(isLayerLocked("stormTracks", isPremiumUnlocked(true, false)), false);
+  assert.equal(hasChasePack({ ownersEdition: true, native: false }), true);
+  assert.equal(isLayerLocked("stormTracks", isPremiumUnlocked(false, true), true), false);
+  assert.equal(isLayerLocked("stormTracks", isPremiumUnlocked(true, false), true), false);
   assert.equal(isLayerLocked("stormTracks", isPremiumUnlocked(false, false)), true);
   // Existing free layers are unaffected.
   for (const key of ["radar", "tornado", "severe", "tornadoWatch", "severeWatch", "flood"]) assert.equal(isLayerLocked(key, false), false, key);

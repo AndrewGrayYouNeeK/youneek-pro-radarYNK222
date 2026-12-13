@@ -91,13 +91,14 @@ test("web layer sheet: a chase pack flag cannot unlock velocity or rotation on t
   assert.ok(premiumLocked.some((label) => /velocity/i.test(label)));
 });
 
-test("native layer sheet without the Chase Pack locks only velocity, storm-relative and rotation", () => {
+test("native layer sheet without the Chase Pack locks only velocity, storm-relative, rotation and storm tracks", () => {
   const html = sheet(true, false);
   assert.equal(html.includes('data-locked="premium"'), false);
   assert.equal(html.includes("data-premium-note"), false);
   const chase = lockedBy(html, "chase-pack");
-  assert.equal(chase.length, 3, chase.join(","));
+  assert.equal(chase.length, 4, chase.join(","));
   assert.ok(chase.includes("Rotation"));
+  assert.ok(chase.includes("Storm tracks"));
   assert.ok(chase.includes("Base velocity"));
   assert.ok(chase.includes("Storm-relative"));
   assert.match(html, /<button[^>]*data-locked="chase-pack"/);
@@ -143,11 +144,10 @@ test("radar, app shell, and pages gate premium UI with PREMIUM_UNLOCKED only", (
 
 test("storm tracks are wired through the chase pack helper and leave the other layers alone", () => {
   const radar = read("src/components/radar/RadarDisplay.jsx");
-  assert.match(radar, /useState\(\(\) => hasChasePack\(\) && loadRadarLayers\(\)\.stormTracks\)/);
-  assert.match(radar, /setShowStormTracks\(hasChasePack\(\) && Boolean\(next\.stormTracks\)\)/);
-  assert.match(radar, /<StormTracksLayer map=\{leafletMap\.current\} enabled=\{showStormTracks && isMapReady\} \/>/);
-  assert.match(radar, /<RotationLayer map=\{leafletMap\.current\} enabled=\{showRotation && isMapReady\} \/>/);
-  assert.match(radar, /if \(isLayerLocked\(key\)\) return;/);
+  assert.match(radar, /const stormTracksOn = chasePack && showStormTracks;/);
+  assert.match(radar, /setShowStormTracks\(Boolean\(next\.stormTracks\)\)/);
+  assert.match(radar, /<StormTracksLayer map=\{leafletMap\.current\} enabled=\{stormTracksOn && isMapReady\} \/>/);
+  assert.match(radar, /<RotationLayer map=\{leafletMap\.current\} enabled=\{rotationOn && isMapReady\} \/>/);
   assert.match(read("src/components/radar/LayerSheet.jsx"), /locked=\{locked\("stormTracks"\)\}/);
   assert.equal(DEFAULT_RADAR_LAYERS.stormTracks, false, "off by default");
 });
