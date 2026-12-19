@@ -153,20 +153,20 @@ function validCoords(coords) {
   return { lat, lon };
 }
 
-// One map link only: Apple Maps from an iPhone, Google Maps everywhere else.
+// One map link only: Apple Maps on Apple devices, Google Maps everywhere else.
 export function safetyMapLink(coords, userAgent) {
   const point = validCoords(coords);
   if (!point) return "";
-  const lat = point.lat.toFixed(5);
-  const lon = point.lon.toFixed(5);
-  if (isAppleDevice(userAgent)) return `https://maps.apple.com/?ll=${lat},${lon}&q=${lat},${lon}`;
+  const lat = point.lat.toFixed(2);
+  const lon = point.lon.toFixed(2);
+  if (isAppleDevice(userAgent)) return `https://maps.apple.com/?q=${lat},${lon}`;
   return `https://maps.google.com/?q=${lat},${lon}`;
 }
 
 export function safetyGpsLine(coords) {
   const point = validCoords(coords);
   if (!point) return "";
-  return `(GPS ${point.lat.toFixed(4)}, ${point.lon.toFixed(4)})`;
+  return `(${point.lat.toFixed(4)}, ${point.lon.toFixed(4)})`;
 }
 
 // Kept for older callers: a single readable line plus one map link.
@@ -188,26 +188,17 @@ export function buildSafetyMessage({ kind, alertName, place, coords, userAgent }
   const alert = cleanPhrase(alertName);
   const where = cleanPhrase(place);
   const link = safetyMapLink(coords, userAgent);
-  const gps = safetyGpsLine(coords);
+  const pin = safetyGpsLine(coords);
   const near = where ? ` near ${where}` : "";
-  const lines = [];
-
+  let lead;
   if (kind === "emergency") {
-    let text = "I need help.";
-    if (alert) text += ` ${alert}${near || " in effect"}.`;
-    else if (where) text += ` I'm near ${where}.`;
-    text += link ? ` I'm here: ${link}` : " My location is off, so I couldn't share a map link.";
-    text += link ? ". Please call me or send help." : " Please call me or send help.";
-    lines.push(text);
+    lead = alert ? `I NEED HELP. ${alert} here.` : "I NEED HELP.";
+    if (where) lead += ` I'm near ${where}.`;
   } else {
-    let text = "I'm safe.";
-    if (alert) text += ` ${alert} is in effect${near}.`;
-    else if (where) text += ` I'm near ${where}.`;
-    text += link ? ` Here's where I am: ${link}` : " My location is off, so I couldn't share a map link.";
-    lines.push(text);
+    lead = alert ? `I'M SAFE. I'm sheltering from the ${alert}${near}.` : "I'M SAFE.";
+    if (!alert && where) lead += ` I'm near ${where}.`;
   }
-  if (gps) lines.push(gps);
-  return lines.join("\n");
+  return [lead, link ? `My location: ${link}` : "", pin].filter(Boolean).join(" ");
 }
 
 export function safetyMessageExplanation() {
@@ -261,39 +252,37 @@ export async function sendContactTexts({ kind, coords, alertName, place, storage
 
   const known = validCoords(coords) ? coords : null;
   const resolved = known || (lookupLocation ? await currentCoords() : null);
+  const userAgent = typeof navigator === "undefined" ? "" : navigator.userAgent || "";
   const body =
     kind === "emergency"
-      ? buildEmergencyBody({ alertName, place, coords: resolved })
-      : buildImSafeBody({ alertName, place, coords: resolved });
+      ? buildEmergencyBody({ alertName, place, coords: resolved, userAgent })
+      : buildImSafeBody({ alertName, place, coords: resolved, userAgent });
   const withoutLocation = !resolved;
+  const url = buildGroupSmsUrl(phones, body, userAgent);
 
-  if (isNativePlatform()) {
-    if (!deviceCanComposeSms()) {
-      try {
-        await shareSafetyMessage(body);
-        return { count: phones.length, mode: "share", body, withoutLocation };
-      } catch (error) {
-        if (cancelledShare(error)) {
-          const cancelled = new Error("Nothing was sent.");
-          cancelled.code = "CANCELLED";
-          throw cancelled;
-        }
-        const unavailable = new Error("This device can't open Messages. Nothing was sent.");
-        unavailable.code = "SMS_UNAVAILABLE";
-        throw unavailable;
+  if (isNativePlatform() && !deviceCanComposeSms()) {
+    try {
+      await shareSafetyMessage(body);
+      return { count: phones.length, mode: "share", body, url, withoutLocation };
+    } catch (error) {
+      if (cancelledShare(error)) {
+        const cancelled = new Error("Nothing was sent.");
+        cancelled.code = "CANCELLED";
+        throw cancelled;
       }
-    }
-    const opened = openExternalUrl(buildGroupSmsUrl(phones, body));
-    if (!opened) {
-      const unavailable = new Error("Messages didn't open. Nothing was sent.");
+      const unavailable = new Error("This device can't open Messages. Nothing was sent.");
       unavailable.code = "SMS_UNAVAILABLE";
       throw unavailable;
     }
-    return { count: phones.length, mode: "sms", body, withoutLocation };
   }
 
-  await openSmsDrafts({ phones, body });
-  return { count: phones.length, mode: "sms", body, withoutLocation };
+  const opened = openExternalUrl(url);
+  if (!opened) {
+    const unavailable = new Error("Messages didn't open. Nothing was sent.");
+    unavailable.code = "SMS_UNAVAILABLE";
+    throw unavailable;
+  }
+  return { count: phones.length, mode: "sms", body, url, withoutLocation };
 }
 
 // "Dallas, TX" from the app's own NWS point lookup. Empty when we only have coordinates.

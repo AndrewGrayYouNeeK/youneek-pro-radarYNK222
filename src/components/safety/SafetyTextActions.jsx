@@ -1,11 +1,12 @@
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import LocationOffPrompt from "@/components/location/LocationOffPrompt";
 import SafetyDisclaimer from "@/components/safety/SafetyDisclaimer";
 import useLocationStatus from "@/hooks/useLocationStatus";
 import { useLocation } from "@/lib/LocationContext";
 import { hapticImpact } from "@/lib/native/haptics";
-import { safetyPlaceName, sendContactTexts } from "@/lib/safety/sms";
+import { loadShelterContacts, safetyPlaceName, sendContactTexts } from "@/lib/safety/sms";
 
 export const IM_SAFE_LABEL = "I'm Safe";
 export const NEED_HELP_LABEL = "I Need Help";
@@ -15,11 +16,16 @@ export default function SafetyTextActions({ compact = false, coords = null, aler
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [sentWithoutLocation, setSentWithoutLocation] = useState(false);
+  const navigate = useNavigate();
   const { location, gpsFix } = useLocation();
   const locationStatus = useLocationStatus();
 
   const send = async (kind) => {
     if (busy) return;
+    if (!loadShelterContacts().length) {
+      navigate("/Contacts");
+      return;
+    }
     setBusy(true);
     setStatus("");
     try {

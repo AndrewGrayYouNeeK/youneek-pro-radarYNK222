@@ -63,7 +63,9 @@ test("Info.plist asks for When In Use location, forces dark UI, and does not tra
   assert.match(plist, /UIStatusBarStyleLightContent/);
   assert.match(plist, /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/);
   assert.match(plist, /<string>youneekproradar<\/string>/);
-  assert.doesNotMatch(plist, /NSLocationAlways/);
+  assert.match(plist, /NSLocationWhenInUseUsageDescription/);
+  assert.match(plist, /NSLocationAlwaysAndWhenInUseUsageDescription/);
+  assert.doesNotMatch(plist, /NSLocationAlwaysUsageDescription/);
   assert.doesNotMatch(plist, /NSUserTrackingUsageDescription/);
   assert.doesNotMatch(plist, /UIBackgroundModes/);
   const project = read("ios/App/App.xcodeproj/project.pbxproj");

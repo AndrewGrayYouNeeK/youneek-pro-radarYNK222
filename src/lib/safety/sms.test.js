@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   addShelterContact,
@@ -39,16 +40,17 @@ test("I'm Safe text is readable, names the alert and town, and has one Apple Map
   const body = buildSafetyMessage({ kind: "safe", alertName: "Tornado Warning", place: "Dallas, TX", coords: DALLAS, userAgent: IPHONE });
   assert.equal(
     body,
-    "I'm safe. Tornado Warning is in effect near Dallas, TX. Here's where I am: https://maps.apple.com/?ll=32.77670,-96.79700&q=32.77670,-96.79700\n(GPS 32.7767, -96.7970)"
+    "I'M SAFE. I'm sheltering from the Tornado Warning near Dallas, TX. My location: https://maps.apple.com/?q=32.78,-96.80 (32.7767, -96.7970)"
   );
   assert.equal(body.match(/https?:\/\//g).length, 1);
+  assert.equal(body.includes("\n"), false);
 });
 
-test("I Need Help text asks for a call and has one Google Maps link on Android", () => {
+test("I Need Help text names the alert and has one Google Maps link on Android", () => {
   const body = buildSafetyMessage({ kind: "emergency", alertName: "Tornado Warning", place: "Dallas, TX", coords: DALLAS, userAgent: ANDROID });
   assert.equal(
     body,
-    "I need help. Tornado Warning near Dallas, TX. I'm here: https://maps.google.com/?q=32.77670,-96.79700. Please call me or send help.\n(GPS 32.7767, -96.7970)"
+    "I NEED HELP. Tornado Warning here. I'm near Dallas, TX. My location: https://maps.google.com/?q=32.78,-96.80 (32.7767, -96.7970)"
   );
   assert.equal(body.match(/https?:\/\//g).length, 1);
   assert.equal(body.includes("maps.apple.com"), false);
@@ -57,27 +59,27 @@ test("I Need Help text asks for a call and has one Google Maps link on Android",
 test("no town name falls back cleanly", () => {
   assert.equal(
     buildSafetyMessage({ kind: "safe", alertName: "Severe Thunderstorm Warning", coords: DALLAS, userAgent: ANDROID }),
-    "I'm safe. Severe Thunderstorm Warning is in effect. Here's where I am: https://maps.google.com/?q=32.77670,-96.79700\n(GPS 32.7767, -96.7970)"
+    "I'M SAFE. I'm sheltering from the Severe Thunderstorm Warning. My location: https://maps.google.com/?q=32.78,-96.80 (32.7767, -96.7970)"
   );
   assert.equal(
-    buildEmergencyBody({ alertName: "Tornado Warning", coords: DALLAS, userAgent: ANDROID }).split("\n")[0],
-    "I need help. Tornado Warning in effect. I'm here: https://maps.google.com/?q=32.77670,-96.79700. Please call me or send help."
+    buildEmergencyBody({ alertName: "Tornado Warning", coords: DALLAS, userAgent: ANDROID }),
+    "I NEED HELP. Tornado Warning here. My location: https://maps.google.com/?q=32.78,-96.80 (32.7767, -96.7970)"
   );
 });
 
 test("location off still builds a text, with no link and no GPS line", () => {
   const safe = buildImSafeBody({ alertName: "Tornado Warning", place: "Dallas, TX", coords: null, userAgent: IPHONE });
-  assert.equal(safe, "I'm safe. Tornado Warning is in effect near Dallas, TX. My location is off, so I couldn't share a map link.");
+  assert.equal(safe, "I'M SAFE. I'm sheltering from the Tornado Warning near Dallas, TX.");
   const help = buildEmergencyBody({ alertName: "Tornado Warning", coords: { latitude: "x" }, userAgent: IPHONE });
-  assert.equal(help, "I need help. Tornado Warning in effect. My location is off, so I couldn't share a map link. Please call me or send help.");
+  assert.equal(help, "I NEED HELP. Tornado Warning here.");
   assert.equal(/GPS|https?:/.test(help), false);
 });
 
 test("map link and GPS line helpers", () => {
-  assert.equal(safetyMapLink(DALLAS, IPHONE), "https://maps.apple.com/?ll=32.77670,-96.79700&q=32.77670,-96.79700");
-  assert.equal(safetyMapLink(DALLAS, ANDROID), "https://maps.google.com/?q=32.77670,-96.79700");
+  assert.equal(safetyMapLink(DALLAS, IPHONE), "https://maps.apple.com/?q=32.78,-96.80");
+  assert.equal(safetyMapLink(DALLAS, ANDROID), "https://maps.google.com/?q=32.78,-96.80");
   assert.equal(safetyMapLink(null, ANDROID), "");
-  assert.equal(safetyGpsLine(DALLAS), "(GPS 32.7767, -96.7970)");
+  assert.equal(safetyGpsLine(DALLAS), "(32.7767, -96.7970)");
   assert.equal(safetyPlaceName({ city: "Dallas", state: "TX" }), "Dallas, TX");
   assert.equal(safetyPlaceName({ city: "Current", state: "" }), "");
   assert.equal(safetyPlaceName(null), "");
@@ -132,6 +134,12 @@ test("duplicate shelter numbers are texted once", () => {
     uniqueContactPhones([{ phone: "+15555550100" }, { phone: "+15555550100" }, { phone: "" }, {}]),
     ["+15555550100"]
   );
+});
+
+test("a tap with no saved contacts opens the contacts screen", () => {
+  const actions = readFileSync(new URL("../../components/safety/SafetyTextActions.jsx", import.meta.url), "utf8");
+  assert.match(actions, /navigate\("\/Contacts"\)/);
+  assert.doesNotMatch(actions, /Continue/);
 });
 
 test("saved custom wording still loads (kept for older installs)", () => {
