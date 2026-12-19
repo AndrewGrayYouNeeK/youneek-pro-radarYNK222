@@ -989,7 +989,22 @@ export default function RadarDisplay({
   };
 
   return (
-    <div className="relative h-full min-h-[400px] w-full select-none overscroll-none" {...pullToRefreshHandlers}>
+    <div className="flex h-full min-h-[400px] w-full flex-col select-none overscroll-none" {...pullToRefreshHandlers}>
+      <LocationOffPrompt
+        variant="banner"
+        force={(locationDenied && !userLocation) || safetySentWithoutLocation}
+        urgent={safetySentWithoutLocation}
+        onDismiss={() => setSafetySentWithoutLocation(false)}
+        onGranted={handleLocateMe}
+        className="mx-2 mt-1"
+      >
+        {locationDenied && (
+          <div className="mt-2">
+            <LocationSearch current={savedPlace} onSelect={chooseSearchedPlace} />
+          </div>
+        )}
+      </LocationOffPrompt>
+      <div className="relative min-h-0 flex-1">
       {!isMapReady && (
         <div className="absolute inset-0 z-[900] flex items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-white/80">
@@ -1101,20 +1116,6 @@ export default function RadarDisplay({
                 />
               </div>
             )}
-            <LocationOffPrompt
-              variant="banner"
-              force={(locationDenied && !userLocation) || safetySentWithoutLocation}
-              urgent={safetySentWithoutLocation}
-              onDismiss={() => setSafetySentWithoutLocation(false)}
-              onGranted={handleLocateMe}
-              className="w-full max-w-sm"
-            >
-              {locationDenied && (
-                <div className="mt-2">
-                  <LocationSearch current={savedPlace} onSelect={chooseSearchedPlace} />
-                </div>
-              )}
-            </LocationOffPrompt>
             <NotificationsOffPrompt className="w-full max-w-sm" />
             {(baseMapError || radarTileError) && (
               <div className="pointer-events-auto ynk-frost rounded-2xl border border-white/10 bg-slate-950/95 px-3 py-2 text-xs text-slate-100 shadow">
@@ -1411,6 +1412,7 @@ export default function RadarDisplay({
           YouNeeK™ Pro Radar™ — by Andrew Gray
         </div>
       )}
+      </div>
     </div>
   );
 }

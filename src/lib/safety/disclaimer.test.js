@@ -31,8 +31,8 @@ test("button behavior is unchanged: both labels and the send call remain", () =>
 });
 
 test("build numbers were bumped for the next store upload", () => {
-  assert.match(read("android/app/build.gradle"), /versionCode 3\b/);
+  assert.match(read("android/app/build.gradle"), /versionCode 4\b/);
   const project = read("ios/App/App.xcodeproj/project.pbxproj");
-  assert.equal((project.match(/CURRENT_PROJECT_VERSION = 3;/g) || []).length, 2);
-  assert.doesNotMatch(project, /CURRENT_PROJECT_VERSION = 2;/);
+  assert.equal((project.match(/CURRENT_PROJECT_VERSION = 4;/g) || []).length, 2);
+  assert.doesNotMatch(project, /CURRENT_PROJECT_VERSION = 3;/);
 });
